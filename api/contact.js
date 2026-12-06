@@ -48,6 +48,7 @@ module.exports = async function handler(req, res) {
         'consulting':   'Consulting / Organisation Training',
         'general':      'General Enquiry',
         'kids-waitlist':'Kids & Teens Waitlist',
+        'flight-deck-waitlist':'The Flight Deck Waitlist',
         'prompt-library':'Prompt Library Download',
     };
     const enquiryLabel = enquiryLabels[enquiryType] || enquiryType || 'Unknown';

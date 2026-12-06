@@ -24,3 +24,6 @@ dist/
 *.wav
 *.aac
 final/
+
+# Local review screenshots
+_review/

@@ -34,3 +34,9 @@ partials/
 
 # Superseded by assets/og-image.jpg (303KB -> 54KB)
 assets/og-image.png
+
+# Database scripts are applied by hand, not served.
+db/
+
+# Local review screenshots, never shipped.
+_review/

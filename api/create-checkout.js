@@ -4,6 +4,7 @@
 // GET /api/create-checkout?product=kids-junior  → Junior AI Navigators
 // GET /api/create-checkout?product=kids-senior  → Senior AI Pilots
 // GET /api/create-checkout?product=kids-both     → both kids tracks
+// GET /api/create-checkout?product=flight-deck   → The Flight Deck (six-week course)
 //
 // Creates a Stripe Checkout session for the chosen product and redirects the
 // buyer to Stripe's hosted payment page. On success, Stripe redirects back and
@@ -16,6 +17,10 @@
 //   STRIPE_PRICE_ID_KIDS_JUNIOR  →  Price ID for Junior AI Navigators (only if selling kids)
 //   STRIPE_PRICE_ID_KIDS_SENIOR  →  Price ID for Senior AI Pilots
 //   STRIPE_PRICE_ID_KIDS_BOTH    →  Price ID for both kids tracks (optional bundle)
+//   STRIPE_PRICE_ID_FLIGHT_DECK  →  Price ID for The Flight Deck. NOT SET YET: the price is
+//                                   undecided. Until it exists this product returns 500, and
+//                                   /the-flight-deck/ shows "Enrolment opens soon" instead of
+//                                   a buy button (FLIGHT_DECK_OPEN in that page).
 
 // Each saleable product maps to its price env var, the entitlement the webhook
 // should grant, and where Stripe sends the buyer afterwards.
@@ -24,6 +29,7 @@ const PRODUCTS = {
     'kids-junior': { priceEnv: 'STRIPE_PRICE_ID_KIDS_JUNIOR', entitlement: 'kids-junior', success: '/course/?welcome=1&next=kids&track=junior' },
     'kids-senior': { priceEnv: 'STRIPE_PRICE_ID_KIDS_SENIOR', entitlement: 'kids-senior', success: '/course/?welcome=1&next=kids&track=senior' },
     'kids-both':   { priceEnv: 'STRIPE_PRICE_ID_KIDS_BOTH',   entitlement: 'kids-all',    success: '/course/?welcome=1&next=kids&track=junior' },
+    'flight-deck': { priceEnv: 'STRIPE_PRICE_ID_FLIGHT_DECK', entitlement: 'flight-deck', success: '/course/flight-deck.html?welcome=1', cancel: '/the-flight-deck/' },
 };
 
 module.exports = async function handler(req, res) {
@@ -67,7 +73,7 @@ module.exports = async function handler(req, res) {
             'line_items[0][quantity]':       '1',
             'metadata[entitlement_product]': product.entitlement,
             'success_url':                   `${domain}${product.success}`,
-            'cancel_url':                    `${domain}/#pricing`,
+            'cancel_url':                    `${domain}${product.cancel || '/#pricing'}`,
             'customer_creation':             'always',
             'billing_address_collection':    'auto',
             'payment_method_types[0]':       'card',

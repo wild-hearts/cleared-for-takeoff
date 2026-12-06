@@ -92,7 +92,14 @@ module.exports = async function handler(req, res) {
         // purchases (e.g. group-training Payment Links, which should set their
         // metadata entitlement_product to 'group') are handled manually, so a
         // group buyer is NOT given a free course login.
-        const COURSE_PRODUCTS = ['self_paced', 'kids-junior', 'kids-senior', 'kids-all'];
+        // 'flight-deck' is The Flight Deck, a separate course: api/_entitlements.js
+        // keeps it from unlocking the main course and vice versa.
+        // NOTE: the live entitlements table has a CHECK constraint on product
+        // that (as of 7 Dec 2026) only allows self_paced, cohort, workshop and
+        // bundle. Until db/2026-12-07-entitlements-product-check.sql is applied,
+        // the insert below fails for flight-deck AND for the three kids products,
+        // and the buyer gets an account with no access. Apply it before selling.
+        const COURSE_PRODUCTS = ['self_paced', 'kids-junior', 'kids-senior', 'kids-all', 'flight-deck'];
         const isCourse = COURSE_PRODUCTS.includes(product);
 
         console.log(`New purchase: ${email} (${product}${isCourse ? '' : ', no auto-grant'})`);
