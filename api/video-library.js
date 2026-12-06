@@ -144,6 +144,66 @@ const KIDS_TRACKS = [
     },
 ];
 
+
+// ── The Flight Deck ─────────────────────────────────────────────────────────
+// A separate six-week course for owners, managers and decision-makers. Each
+// week is an introduction plus three lessons: 24 videos. All paid, no free
+// preview. Gated by the 'flight-deck' entitlement in api/_entitlements.js, which
+// does NOT unlock the main course, and the main course does not unlock this.
+//
+// Titles and durations come from the production files in
+// ~/The Flight Deck Course/flight-deck/week-N-*/video/week-N-*-files.xlsx
+// (durations checked against ffprobe on 7 Dec 2026).
+//
+// SETUP: none of these are on Mux yet. Upload each MP4, copy its Playback ID
+// (signed playback policy, like the main course) and replace 'PENDING'.
+// Source file for each id is noted alongside it. Until then the token endpoint
+// returns 503 and the player shows "Coming soon".
+//
+// Lesson IDs MUST match course/flight-deck-library.js.
+const FLIGHT_DECK = {
+    id: 'flight-deck',
+    title: 'The Flight Deck',
+    weeks: [
+        { week: 1, title: "The Briefing Room", lessons: [
+            { id: 'fd-w1-intro', title: "Introduction: The Briefing Room", duration: '2:13', playbackId: 'PENDING' }, // week-1-intro.mp4
+            { id: 'fd-w1-l1', title: "A straight answer on what AI is", duration: '12:34', playbackId: 'PENDING' }, // week-1-lesson-1-sample.mp4
+            { id: 'fd-w1-l2', title: "Choosing your assistant", duration: '16:41', playbackId: 'PENDING' }, // week-1-lesson-2.mp4
+            { id: 'fd-w1-l3', title: "Safety before take-off", duration: '9:34', playbackId: 'PENDING' }, // week-1-lesson-3.mp4
+        ] },
+        { week: 2, title: "Clear Comms", lessons: [
+            { id: 'fd-w2-intro', title: "Introduction: Clear Comms", duration: '2:32', playbackId: 'PENDING' }, // week-2-intro.mp4
+            { id: 'fd-w2-l1', title: "Email without the dread", duration: '18:02', playbackId: 'PENDING' }, // week-2-lesson-1.mp4
+            { id: 'fd-w2-l2', title: "Documents from rough notes", duration: '22:04', playbackId: 'PENDING' }, // week-2-lesson-2.mp4
+            { id: 'fd-w2-l3', title: "Making it sound like you", duration: '13:30', playbackId: 'PENDING' }, // week-2-lesson-3.mp4
+        ] },
+        { week: 3, title: "Reading the Weather", lessons: [
+            { id: 'fd-w3-intro', title: "Introduction: Reading the Weather", duration: '2:32', playbackId: 'PENDING' }, // week-3-intro.mp4
+            { id: 'fd-w3-l1', title: "Research you can check", duration: '17:41', playbackId: 'PENDING' }, // week-3-lesson-1.mp4
+            { id: 'fd-w3-l2', title: "Knowing your competitors", duration: '22:33', playbackId: 'PENDING' }, // week-3-lesson-2.mp4
+            { id: 'fd-w3-l3', title: "Making sense of your numbers", duration: '18:09', playbackId: 'PENDING' }, // week-3-lesson-3.mp4
+        ] },
+        { week: 4, title: "Autopilot, Hands On", lessons: [
+            { id: 'fd-w4-intro', title: "Introduction: Autopilot, Hands On", duration: '2:08', playbackId: 'PENDING' }, // week-4-intro.mp4
+            { id: 'fd-w4-l1', title: "Finding the hours", duration: '16:29', playbackId: 'PENDING' }, // week-4-lesson-1.mp4
+            { id: 'fd-w4-l2', title: "Meetings and projects", duration: '21:08', playbackId: 'PENDING' }, // week-4-lesson-2.mp4
+            { id: 'fd-w4-l3', title: "Assistants that take actions", duration: '12:46', playbackId: 'PENDING' }, // week-4-lesson-3.mp4
+        ] },
+        { week: 5, title: "Plotting the Course", lessons: [
+            { id: 'fd-w5-intro', title: "Introduction: Plotting the Course", duration: '2:30', playbackId: 'PENDING' }, // week-5-intro.mp4
+            { id: 'fd-w5-l1', title: "Planning with a second opinion", duration: '21:04', playbackId: 'PENDING' }, // week-5-lesson-1.mp4
+            { id: 'fd-w5-l2', title: "Weighing a decision", duration: '17:40', playbackId: 'PENDING' }, // week-5-lesson-2.mp4
+            { id: 'fd-w5-l3', title: "\"What if\" planning", duration: '17:20', playbackId: 'PENDING' }, // week-5-lesson-3.mp4
+        ] },
+        { week: 6, title: "Bringing the Crew", lessons: [
+            { id: 'fd-w6-intro', title: "Introduction: Bringing the Crew", duration: '2:17', playbackId: 'PENDING' }, // week-6-intro.mp4
+            { id: 'fd-w6-l1', title: "AI in your line of work", duration: '27:23', playbackId: 'PENDING' }, // week-6-lesson-1.mp4
+            { id: 'fd-w6-l2', title: "Bringing your team with you", duration: '21:33', playbackId: 'PENDING' }, // week-6-lesson-2.mp4
+            { id: 'fd-w6-l3', title: "Staying current without the noise", duration: '13:07', playbackId: 'PENDING' }, // week-6-lesson-3.mp4
+        ] },
+    ],
+};
+
 // Flat lookup map: lessonId → { ...lesson, module: moduleObj }
 const LESSON_MAP = {};
 for (const mod of MODULES) {
@@ -162,4 +222,15 @@ for (const track of KIDS_TRACKS) {
     }
 }
 
-module.exports = { MODULES, KIDS_TRACKS, LESSON_MAP };
+// Flight Deck lessons: course 'flight-deck' tells api/video-token.js which
+// entitlement to require. free is always false.
+for (const week of FLIGHT_DECK.weeks) {
+    for (const lesson of week.lessons) {
+        LESSON_MAP[lesson.id] = {
+            ...lesson,
+            moduleData: { id: 'fd-week-' + week.week, title: week.title, course: 'flight-deck', free: false },
+        };
+    }
+}
+
+module.exports = { MODULES, KIDS_TRACKS, FLIGHT_DECK, LESSON_MAP };

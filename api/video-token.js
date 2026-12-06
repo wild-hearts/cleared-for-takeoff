@@ -5,6 +5,7 @@
 // Returns a short-lived signed JWT that the Mux player uses to stream a video.
 // Free-preview lessons (Modules 1 and 2) work without sign-in.
 // Paid lessons require the signed-in user to hold an active entitlement.
+// The Flight Deck (fd-* lessons) is a separate course with its own entitlement.
 //
 // Required Vercel environment variables:
 //   MUX_SIGNING_KEY_ID          →  Signing key ID from Mux dashboard
@@ -17,6 +18,7 @@
 
 const crypto = require('crypto');
 const { LESSON_MAP } = require('./video-library');
+const { hasAccessTo } = require('./_entitlements');
 
 // Build a Mux-compatible signed JWT using Node's built-in crypto (no external deps)
 function signMuxToken(playbackId, keyId, privateKeyPem) {
@@ -48,43 +50,10 @@ function signMuxToken(playbackId, keyId, privateKeyPem) {
     return `${signingInput}.${signature}`;
 }
 
-// Verify the signed-in user holds an active paid entitlement.
-// Resolves the user from their Supabase access token, then checks the
-// entitlements table with the service-role key (which bypasses RLS).
-async function hasEntitlement(req) {
-    const auth  = req.headers['authorization'] || '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
-    if (!token) return false;
-
-    const SB_URL  = process.env.SUPABASE_URL;
-    const ANON    = process.env.SUPABASE_ANON_KEY;
-    const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!SB_URL || !SERVICE) {
-        console.error('SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured');
-        return false;
-    }
-
-    try {
-        // 1. Resolve the user from their token
-        const userRes = await fetch(`${SB_URL}/auth/v1/user`, {
-            headers: { apikey: ANON || SERVICE, Authorization: `Bearer ${token}` },
-        });
-        if (!userRes.ok) return false;
-        const user = await userRes.json();
-        if (!user || !user.id) return false;
-
-        // 2. Check for an active entitlement (service role bypasses RLS)
-        const entRes = await fetch(
-            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&select=id&limit=1`,
-            { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } });
-        if (!entRes.ok) return false;
-        const rows = await entRes.json();
-        return Array.isArray(rows) && rows.length > 0;
-    } catch (err) {
-        console.error('Entitlement check error:', err.message);
-        return false;
-    }
-}
+// Entitlement checks live in ./_entitlements so this endpoint and
+// api/resource.js apply the same rule. Flight Deck lessons need the
+// 'flight-deck' product; every other paid lesson needs any active product
+// except 'flight-deck' (unchanged for existing buyers).
 
 module.exports = async function handler(req, res) {
     // CORS — only allow requests from the course domain
@@ -110,7 +79,8 @@ module.exports = async function handler(req, res) {
 
     // 2. Check access — free preview lessons are open; paid lessons need an entitlement
     const isFreePreview = lessonData.moduleData.free === true;
-    if (!isFreePreview && !(await hasEntitlement(req))) {
+    const course        = lessonData.moduleData.course || 'main';
+    if (!isFreePreview && !(await hasAccessTo(req, course))) {
         return res.status(403).json({ error: 'Sign in with your course account to watch this lesson' });
     }
 

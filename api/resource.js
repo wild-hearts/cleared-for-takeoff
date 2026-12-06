@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { hasAccessTo } = require('./_entitlements');
 
 // file key -> what it is, what the download should be called, and whether it is free
 const RESOURCES = {
@@ -35,39 +36,10 @@ const RESOURCES = {
     'first-flights': { file: 'first-flights.pdf', name: 'The Tool Hangar, First Flights.pdf',               free: false },
 };
 
-// Same check the video token endpoint uses: resolve the user from their Supabase
-// access token, then look for an active entitlement using the service role.
+// Same rule as api/video-token.js: any active entitlement except a
+// Flight Deck one unlocks the main course PDFs.
 async function hasEntitlement(req) {
-    const auth = req.headers.authorization || '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
-    if (!token) return false;
-
-    const SB_URL  = process.env.SUPABASE_URL;
-    const ANON    = process.env.SUPABASE_ANON_KEY;
-    const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!SB_URL || !SERVICE) {
-        console.error('SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured');
-        return false;
-    }
-
-    try {
-        const userRes = await fetch(`${SB_URL}/auth/v1/user`, {
-            headers: { apikey: ANON || SERVICE, Authorization: `Bearer ${token}` },
-        });
-        if (!userRes.ok) return false;
-        const user = await userRes.json();
-        if (!user || !user.id) return false;
-
-        const entRes = await fetch(
-            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&select=id&limit=1`,
-            { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } });
-        if (!entRes.ok) return false;
-        const rows = await entRes.json();
-        return Array.isArray(rows) && rows.length > 0;
-    } catch (err) {
-        console.error('Entitlement check error:', err.message);
-        return false;
-    }
+    return hasAccessTo(req, 'main');
 }
 
 module.exports = async function handler(req, res) {
