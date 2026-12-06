@@ -50,6 +50,7 @@
     <div class="dashboard-hero">
         <h1 id="greeting">Your course</h1>
         <p id="access-label">Loading…</p>
+        <p id="fd-link" hidden style="margin-top:0.75rem;font-size:0.95rem;"><a href="flight-deck.html" style="color:var(--accent);font-weight:600;">Go to The Flight Deck &rarr;</a></p>
         <div class="progress-bar-wrap">
             <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
         </div>
@@ -208,6 +209,8 @@ async function init() {
     if (!session) { window.location.href = 'index.html'; return; }
 
     STATE.fullAccess = await hasFullAccess();
+    // A Flight Deck buyer who signs in here gets a route to their course.
+    if (await hasFlightDeckAccess()) document.getElementById('fd-link').hidden = false;
 
     const { data } = await sb.from('progress').select('lesson_id').eq('status', 'completed');
     STATE.progress = {};

@@ -111,13 +111,16 @@
     // Default is the adult dashboard. ?next=kids&track=junior|senior routes a
     // parent to the kids course instead.
     const _q = new URLSearchParams(window.location.search);
+    // ?next=flight-deck routes a Flight Deck buyer to that course.
     const NEXT_DEST = _q.get('next') === 'kids'
         ? 'kids.html?track=' + (_q.get('track') === 'senior' ? 'senior' : 'junior')
+        : _q.get('next') === 'flight-deck'
+        ? 'flight-deck.html'
         : 'dashboard.html';
 
     // ─── Already signed in (or free preview active)? Go to the destination. ───
     (async function () {
-        if (isPreview()) { window.location.href = 'dashboard.html'; return; }
+        if (isPreview() && NEXT_DEST === 'dashboard.html') { window.location.href = 'dashboard.html'; return; }
         const session = await currentSession();
         if (session) window.location.href = NEXT_DEST;
     })();

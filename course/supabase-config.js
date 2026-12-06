@@ -25,13 +25,14 @@ async function currentSession() {
 
 // Does the signed-in user hold an active entitlement to the ADULT course?
 // Excludes kids-only entitlements so buying a kids track does not unlock the
-// adult course. Any non-kids active entitlement (e.g. 'self_paced') grants it.
+// adult course, and The Flight Deck, which is a separate course. Any other
+// active entitlement (e.g. 'self_paced') grants it.
 async function hasFullAccess() {
     const { data, error } = await sb
         .from('entitlements')
         .select('product')
         .eq('status', 'active')
-        .not('product', 'in', '(kids-junior,kids-senior,kids-all)')
+        .not('product', 'in', '(kids-junior,kids-senior,kids-all,flight-deck)')
         .limit(1);
     if (error) { console.error('entitlement check failed', error); return false; }
     return (data || []).length > 0;
@@ -53,6 +54,19 @@ async function hasKidsTrackAccess(track) {
         .in('product', products)
         .limit(1);
     if (error) { console.error('kids entitlement check failed', error); return false; }
+    return (data || []).length > 0;
+}
+
+// Does the signed-in user hold The Flight Deck? Only the 'flight-deck' product
+// grants it; the main course does not, and it does not grant the main course.
+async function hasFlightDeckAccess() {
+    const { data, error } = await sb
+        .from('entitlements')
+        .select('product')
+        .eq('status', 'active')
+        .eq('product', 'flight-deck')
+        .limit(1);
+    if (error) { console.error('flight deck entitlement check failed', error); return false; }
     return (data || []).length > 0;
 }
 

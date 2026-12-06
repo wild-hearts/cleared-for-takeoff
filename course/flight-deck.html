@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EFEVT0WDZG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-EFEVT0WDZG');
+  </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Flight Deck · Cleared For Takeoff</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="course.css">
+    <style>
+        /* The Flight Deck dashboard, built from the existing course tokens. */
+        .fd-week .module-card-header{cursor:default}
+        .fd-week .module-card-header:hover{background:none}
+        .fd-task{padding:1rem 1.75rem 1.4rem;border-top:1px solid var(--border);font-size:0.92rem;color:var(--text-grey);line-height:1.6}
+        .fd-task b{display:block;color:var(--accent-amber-light);font-size:0.78rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:0.35rem}
+        .fd-blurb{display:block;font-size:0.8rem;color:var(--text-muted);font-weight:400;margin-top:0.15rem}
+        .fd-note{max-width:640px;margin:1rem auto 0;font-size:0.9rem;color:var(--text-muted);line-height:1.6}
+        .fd-note a{color:var(--accent)}
+        .fd-welcome{max-width:640px;margin:0 auto 1.25rem;padding:0.9rem 1.1rem;border-radius:12px;
+            background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);color:var(--text-white);font-size:0.95rem}
+        @media (max-width:600px){ .fd-task{padding:0.9rem 1.1rem 1.2rem} }
+    </style>
+<script src="/assets/analytics.js" defer></script>
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<link rel="dns-prefetch" href="https://www.google-analytics.com">
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "source": "document",
+      "where": { "and": [
+        { "href_matches": "/*" },
+        { "not": { "href_matches": "/api/*" } },
+        { "not": { "href_matches": "/course/*" } }
+      ]},
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="course-header">
+    <div class="course-logo">Cleared For <span>Takeoff</span></div>
+    <nav class="header-nav">
+        <a href="/" id="exit-link">&larr; Back to site</a>
+        <a href="#" onclick="signOut(); return false;" style="color:#F87171;">Sign out</a>
+    </nav>
+</header>
+
+<div class="page-wrap-wide">
+
+    <div class="fd-welcome" id="fd-welcome" hidden>Payment received, thank you. You are in. If the weeks below still show as locked, give it a minute and refresh: your access is being set up.</div>
+
+    <div class="dashboard-hero">
+        <h1>The Flight Deck</h1>
+        <p id="fd-blurb"></p>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <p class="progress-label" id="progress-label"></p>
+        <p id="access-label" style="font-size:0.875rem;color:var(--text-muted);margin-top:0.5rem;"></p>
+    </div>
+
+    <div class="modules-grid" id="weeks-grid">
+        <div style="text-align:center; padding:3rem; color:var(--text-muted);">Loading your course&hellip;</div>
+    </div>
+
+    <p class="fd-note" id="fd-note" hidden></p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="flight-deck-library.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const STATE  = { access: false, progress: {} };
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+
+async function init() {
+    const session = await currentSession();
+    if (!session) {
+        // Straight back from Stripe, or a bookmark: sign in first, then come back here.
+        const q = 'next=flight-deck' + (params.get('welcome') === '1' ? '&welcome=1' : '');
+        window.location.href = 'index.html?' + q;
+        return;
+    }
+    if (params.get('welcome') === '1') document.getElementById('fd-welcome').hidden = false;
+
+    STATE.access = await hasFlightDeckAccess();
+
+    const { data } = await sb.from('progress').select('lesson_id').eq('status', 'completed');
+    STATE.progress = {};
+    (data || []).forEach(r => { STATE.progress[r.lesson_id] = true; });
+
+    render();
+}
+
+function render() {
+    document.getElementById('fd-blurb').textContent = FLIGHT_DECK.blurb;
+
+    const total     = FLIGHT_DECK_ORDER.length;
+    const completed = FLIGHT_DECK_ORDER.filter(l => STATE.progress[l.id]).length;
+    const pct       = total ? Math.round((completed / total) * 100) : 0;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-label').textContent =
+        completed === 0 ? 'Nothing completed yet. Start with the Week 1 introduction below.'
+        : completed + ' of ' + total + ' videos completed';
+    document.getElementById('access-label').textContent = STATE.access
+        ? 'Six weeks, ' + total + ' videos. Go at your own pace.'
+        : 'This account does not have The Flight Deck yet.';
+
+    if (!STATE.access) {
+        const note = document.getElementById('fd-note');
+        note.innerHTML = 'If you have just paid, wait a minute and refresh. If it still shows as locked, email ' +
+            '<a href="mailto:info@wildheartspublishing.com.au">info@wildheartspublishing.com.au</a> from the address you paid with and we will sort it out. ' +
+            'Looking for the main course? <a href="dashboard.html">Go to your course dashboard</a>.';
+        note.hidden = false;
+    }
+
+    const grid = document.getElementById('weeks-grid');
+    grid.innerHTML = '';
+    for (const week of FLIGHT_DECK.weeks) {
+        const weekDone = week.lessons.every(l => STATE.progress[l.id]);
+        let rows = '';
+        for (const l of week.lessons) {
+            const done = !!STATE.progress[l.id];
+            const href = STATE.access ? 'flight-deck-watch.html?lesson=' + l.id : '#';
+            rows += `
+            <a class="lesson-item${STATE.access ? '' : ' locked'}" href="${href}" ${STATE.access ? '' : 'onclick="return false" aria-disabled="true"'}>
+                <div class="lesson-status ${done ? 'done' : ''}">${done ? '&#10003;' : ''}</div>
+                <span class="lesson-title">${esc(l.title)}<span class="fd-blurb">${esc(l.blurb)}</span></span>
+                <span class="lesson-duration">${STATE.access ? '' : '<span class="module-badge badge-locked">Locked</span> '}${l.duration}</span>
+            </a>`;
+        }
+        const card = document.createElement('div');
+        card.className = 'module-card open fd-week';
+        card.innerHTML = `
+            <div class="module-card-header">
+                <div class="module-meta">
+                    <div class="module-number ${weekDone ? 'done' : (STATE.access ? '' : 'locked')}">${week.week}</div>
+                    <div class="module-info">
+                        <h3>Week ${week.week}: ${esc(week.title)}</h3>
+                        <p class="module-subtitle">${esc(week.subtitle)}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="lesson-list" style="display:block;">${rows}</div>
+            <div class="fd-task"><b>Your task this week</b>${esc(week.task)}</div>`;
+        grid.appendChild(card);
+    }
+}
+
+init();
+</script>
+
+</body>
+</html>
