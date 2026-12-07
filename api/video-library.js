@@ -166,40 +166,40 @@ const FLIGHT_DECK = {
     title: 'The Flight Deck',
     weeks: [
         { week: 1, title: "The Briefing Room", lessons: [
-            { id: 'fd-w1-intro', title: "Introduction: The Briefing Room", duration: '2:13', playbackId: 'PENDING' }, // week-1-intro.mp4
-            { id: 'fd-w1-l1', title: "A straight answer on what AI is", duration: '12:34', playbackId: 'PENDING' }, // week-1-lesson-1-sample.mp4
-            { id: 'fd-w1-l2', title: "Choosing your assistant", duration: '16:41', playbackId: 'PENDING' }, // week-1-lesson-2.mp4
-            { id: 'fd-w1-l3', title: "Safety before take-off", duration: '9:34', playbackId: 'PENDING' }, // week-1-lesson-3.mp4
+            { id: 'fd-w1-intro', title: "Introduction: The Briefing Room", duration: '2:13', playbackId: '3LYqZTxt9NjW01Qpq3bubBi02GGWS00Z2z3ods02RImzgEk' }, // week-1-intro.mp4
+            { id: 'fd-w1-l1', title: "A straight answer on what AI is", duration: '12:34', playbackId: 'Y013zUJqGlwndFhrep29C8VwYAN6OTQeZyniNLeMomwU' }, // week-1-lesson-1-sample.mp4
+            { id: 'fd-w1-l2', title: "Choosing your assistant", duration: '16:41', playbackId: 'BJ1VDLdp9JlOYkIeMP6Zg4BmecISKCEhLpukef021hJQ' }, // week-1-lesson-2.mp4
+            { id: 'fd-w1-l3', title: "Safety before take-off", duration: '9:34', playbackId: 'FSskq8Fj7dedYMv100ZtpfsbBLJZDhmkohyO51kMk1DI' }, // week-1-lesson-3.mp4
         ] },
         { week: 2, title: "Clear Comms", lessons: [
-            { id: 'fd-w2-intro', title: "Introduction: Clear Comms", duration: '2:32', playbackId: 'PENDING' }, // week-2-intro.mp4
-            { id: 'fd-w2-l1', title: "Email without the dread", duration: '18:02', playbackId: 'PENDING' }, // week-2-lesson-1.mp4
-            { id: 'fd-w2-l2', title: "Documents from rough notes", duration: '22:04', playbackId: 'PENDING' }, // week-2-lesson-2.mp4
-            { id: 'fd-w2-l3', title: "Making it sound like you", duration: '13:30', playbackId: 'PENDING' }, // week-2-lesson-3.mp4
+            { id: 'fd-w2-intro', title: "Introduction: Clear Comms", duration: '2:32', playbackId: 'eJ6CGeGn7VIuMB0000CccjhHD94j7AP9V00DXbj5J7HelA' }, // week-2-intro.mp4
+            { id: 'fd-w2-l1', title: "Email without the dread", duration: '18:02', playbackId: 'UveoNYpY3M01qLica02Wq1yjZ3qmW3n5wm9MNs7Dg4CnQ' }, // week-2-lesson-1.mp4
+            { id: 'fd-w2-l2', title: "Documents from rough notes", duration: '22:04', playbackId: 'zPdWbJlr4Z2c7WKWAa41bQVM47yY67NVE8B2iLpNnsc' }, // week-2-lesson-2.mp4
+            { id: 'fd-w2-l3', title: "Making it sound like you", duration: '13:30', playbackId: '01SB1cKm3OYDx4M2vTIHAECwWbwBNfG01rj8GoS502JYNA' }, // week-2-lesson-3.mp4
         ] },
         { week: 3, title: "Reading the Weather", lessons: [
-            { id: 'fd-w3-intro', title: "Introduction: Reading the Weather", duration: '2:32', playbackId: 'PENDING' }, // week-3-intro.mp4
-            { id: 'fd-w3-l1', title: "Research you can check", duration: '17:41', playbackId: 'PENDING' }, // week-3-lesson-1.mp4
-            { id: 'fd-w3-l2', title: "Knowing your competitors", duration: '22:33', playbackId: 'PENDING' }, // week-3-lesson-2.mp4
-            { id: 'fd-w3-l3', title: "Making sense of your numbers", duration: '18:09', playbackId: 'PENDING' }, // week-3-lesson-3.mp4
+            { id: 'fd-w3-intro', title: "Introduction: Reading the Weather", duration: '2:32', playbackId: '3QMiLJ9AkOdxdthdCXU8SzyfY2Rx4Yl01gCF4ufZnJTo' }, // week-3-intro.mp4
+            { id: 'fd-w3-l1', title: "Research you can check", duration: '17:41', playbackId: '00NPEbCvilokwK8UxMnmb9OtcUruJQoPqhChKYyv4rJU' }, // week-3-lesson-1.mp4
+            { id: 'fd-w3-l2', title: "Knowing your competitors", duration: '22:33', playbackId: '00hCu02SSwI1QhMeeR3NOxMMdK5xScm4s8aAHZ6h5F25A' }, // week-3-lesson-2.mp4
+            { id: 'fd-w3-l3', title: "Making sense of your numbers", duration: '18:09', playbackId: 'e1xQAhAUqMUuZd00K4KUmeEk9hZfkM2vtuS02rKrpylHg' }, // week-3-lesson-3.mp4
         ] },
         { week: 4, title: "Autopilot, Hands On", lessons: [
-            { id: 'fd-w4-intro', title: "Introduction: Autopilot, Hands On", duration: '2:08', playbackId: 'PENDING' }, // week-4-intro.mp4
-            { id: 'fd-w4-l1', title: "Finding the hours", duration: '16:29', playbackId: 'PENDING' }, // week-4-lesson-1.mp4
-            { id: 'fd-w4-l2', title: "Meetings and projects", duration: '21:08', playbackId: 'PENDING' }, // week-4-lesson-2.mp4
-            { id: 'fd-w4-l3', title: "Assistants that take actions", duration: '12:46', playbackId: 'PENDING' }, // week-4-lesson-3.mp4
+            { id: 'fd-w4-intro', title: "Introduction: Autopilot, Hands On", duration: '2:08', playbackId: 'WouRLtlY02vR6BFsm02ISqq9aYwJk4DvwadXrsIq5yWSs' }, // week-4-intro.mp4
+            { id: 'fd-w4-l1', title: "Finding the hours", duration: '16:29', playbackId: 'Wuj2eEg6YEbwQE8CXxB2rsl4ZmQ198EdYiFaZPWrdng' }, // week-4-lesson-1.mp4
+            { id: 'fd-w4-l2', title: "Meetings and projects", duration: '21:08', playbackId: 'Xe8N8008GUU5O2Wn3pXtMdyJZwoIvMvm00iVidsFvHRME' }, // week-4-lesson-2.mp4
+            { id: 'fd-w4-l3', title: "Assistants that take actions", duration: '12:46', playbackId: 'PbCzfeMELYhO3bOejPjI3q9n1qmk155e3exdUHHQKB4' }, // week-4-lesson-3.mp4
         ] },
         { week: 5, title: "Plotting the Course", lessons: [
-            { id: 'fd-w5-intro', title: "Introduction: Plotting the Course", duration: '2:30', playbackId: 'PENDING' }, // week-5-intro.mp4
-            { id: 'fd-w5-l1', title: "Planning with a second opinion", duration: '21:04', playbackId: 'PENDING' }, // week-5-lesson-1.mp4
-            { id: 'fd-w5-l2', title: "Weighing a decision", duration: '17:40', playbackId: 'PENDING' }, // week-5-lesson-2.mp4
-            { id: 'fd-w5-l3', title: "\"What if\" planning", duration: '17:20', playbackId: 'PENDING' }, // week-5-lesson-3.mp4
+            { id: 'fd-w5-intro', title: "Introduction: Plotting the Course", duration: '2:30', playbackId: '00HKswwlp3Bu002UP02VzGBSFAJCIvXGEUvaFBiail256g' }, // week-5-intro.mp4
+            { id: 'fd-w5-l1', title: "Planning with a second opinion", duration: '21:04', playbackId: 'CluiS9vbY1mhKlEqxZSRZwVbArleoOBFue1Mi9nVlZM' }, // week-5-lesson-1.mp4
+            { id: 'fd-w5-l2', title: "Weighing a decision", duration: '17:40', playbackId: 'f1bKMLYFxJODFSYsiDe2I2ZNpd01vR2oAG8fYqrPl8c8' }, // week-5-lesson-2.mp4
+            { id: 'fd-w5-l3', title: "\"What if\" planning", duration: '17:20', playbackId: 'BZYCwnPcVyOB02mcS2KCf33Pw7SIf00qiRTRVntB101tC00' }, // week-5-lesson-3.mp4
         ] },
         { week: 6, title: "Bringing the Crew", lessons: [
-            { id: 'fd-w6-intro', title: "Introduction: Bringing the Crew", duration: '2:17', playbackId: 'PENDING' }, // week-6-intro.mp4
-            { id: 'fd-w6-l1', title: "AI in your line of work", duration: '27:23', playbackId: 'PENDING' }, // week-6-lesson-1.mp4
-            { id: 'fd-w6-l2', title: "Bringing your team with you", duration: '21:33', playbackId: 'PENDING' }, // week-6-lesson-2.mp4
-            { id: 'fd-w6-l3', title: "Staying current without the noise", duration: '13:07', playbackId: 'PENDING' }, // week-6-lesson-3.mp4
+            { id: 'fd-w6-intro', title: "Introduction: Bringing the Crew", duration: '2:17', playbackId: '3PCqN01rYJgsidlfFrojL2xHurHBpcHjz400alik01ouUE' }, // week-6-intro.mp4
+            { id: 'fd-w6-l1', title: "AI in your line of work", duration: '27:23', playbackId: 'I02HGHSGPJtzGbdm4ke4IDnWHhKf01FcW2rL4BLYZ4yRE' }, // week-6-lesson-1.mp4
+            { id: 'fd-w6-l2', title: "Bringing your team with you", duration: '21:33', playbackId: 'byqqIdTiTRMOUnQlhIUbD2LCCwRbissm1Q00WxAbY6500' }, // week-6-lesson-2.mp4
+            { id: 'fd-w6-l3', title: "Staying current without the noise", duration: '13:07', playbackId: 'HujS9AE3Pu02gjYWFqCrvbD76UXWCKl01GRU4FOwpVSBc' }, // week-6-lesson-3.mp4
         ] },
     ],
 };
