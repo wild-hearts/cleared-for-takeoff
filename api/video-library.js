@@ -20,7 +20,7 @@ const MODULES = [
         subtitle: 'Understanding AI before you use it',
         free: true,
         lessons: [
-            { id: 'm01-l01', title: 'What AI actually is (and isn\'t)',                 duration: '7:00', playbackId: '1BLT7vEMRV9J4nyLNX68iVHKxOQD326lajWC7TPnDpM' },
+            { id: 'm01-l01', title: 'What AI actually is (and isn\'t)',                 duration: '8:42', playbackId: '1wuZwenS5YQSVy01PZsNfxjgmT8AeQ01007Mwf02sf028501k' },
             { id: 'm01-l02', title: 'Three things it does well, three it does badly',   duration: '7:13', playbackId: 'wZ7jGdfViLlZQHcZpy01ypk2j1ugXcQNn00AbOG9G801Nk' },
             { id: 'm01-l03', title: 'Choosing your first tool',                         duration: '5:56', playbackId: 'i02xfQhEhCcAnVse6uDZSr02rpy802tB7aINxR2t01j02KAU' },
             { id: 'm01-l04', title: 'Signing up safely',                                duration: '5:14', playbackId: 'Vx6WN00Zr018rioCwqzeBsuBpzXeRnOwq024d8vUbleKbQ' },
