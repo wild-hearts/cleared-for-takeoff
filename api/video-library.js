@@ -20,12 +20,12 @@ const MODULES = [
         subtitle: 'Understanding AI before you use it',
         free: true,
         lessons: [
-            { id: 'm01-l01', title: 'What AI actually is (and isn\'t)',                 duration: '7:00', playbackId: '1BLT7vEMRV9J4nyLNX68iVHKxOQD326lajWC7TPnDpM' },
-            { id: 'm01-l02', title: 'Three things it does well, three it does badly',   duration: '7:00', playbackId: 'JmD6hZXNtIq017uHmovadvcCsqSGmjPhyI7A3U15Hweg' },
-            { id: 'm01-l03', title: 'Choosing your first tool',                         duration: '7:00', playbackId: 'biyvaA400Lp01101BZGeKmBuZB2SRORcPo6qwTHfHOjbTQ' },
-            { id: 'm01-l04', title: 'Signing up safely',                                duration: '9:00', playbackId: 'JQZpa9XhbxqiDcoKiw023jDGu7cKlbVUj2YDECMeLYMg' },
-            { id: 'm01-l05', title: 'Setting up so it doesn\'t train on you',           duration: '7:00', playbackId: 'VmuE63gzfq00IDqtZ2F5fspLevCMzEwa1uqPAKin6Y4o' },
-            { id: 'm01-l06', title: 'Your dashboard, and your first hello',             duration: '9:00', playbackId: 'oww7wi4iF5KcnI025QMQT8M02CNIXmkwTnP02QSUHJ101Ug' },
+            { id: 'm01-l01', title: 'What AI actually is (and isn\'t)',                 duration: '8:42', playbackId: '1wuZwenS5YQSVy01PZsNfxjgmT8AeQ01007Mwf02sf028501k' },
+            { id: 'm01-l02', title: 'Three things it does well, three it does badly',   duration: '7:13', playbackId: 'wZ7jGdfViLlZQHcZpy01ypk2j1ugXcQNn00AbOG9G801Nk' },
+            { id: 'm01-l03', title: 'Choosing your first tool',                         duration: '5:56', playbackId: 'i02xfQhEhCcAnVse6uDZSr02rpy802tB7aINxR2t01j02KAU' },
+            { id: 'm01-l04', title: 'Signing up safely',                                duration: '5:14', playbackId: 'Vx6WN00Zr018rioCwqzeBsuBpzXeRnOwq024d8vUbleKbQ' },
+            { id: 'm01-l05', title: 'Setting up so it doesn\'t train on you',           duration: '5:18', playbackId: '8XXH7xERYSDWwQwus01OzhEtAV71OY00iX01zy4dSbX3DI' },
+            { id: 'm01-l06', title: 'Your dashboard, and your first hello',             duration: '5:25', playbackId: '2Hi5uCQhCJ9efPlsfkZsJjzu8FSB6T98739NgRJUu6w' },
         ]
     },
     {
@@ -35,12 +35,12 @@ const MODULES = [
         subtitle: 'How to talk to AI well',
         free: false,
         lessons: [
-            { id: 'm02-l01', title: 'Prompting in plain English',           duration: '10:00', playbackId: 'WCp8tuN011ouzWkm7T1T00QTBRmgJ01FvLGSfcWe0183lRk' },
-            { id: 'm02-l02', title: 'The four flight controls',             duration: '11:00', playbackId: '02SfqCY028AivCblcwxLJXjdVx100t00l6yYUvXUP1u61Cc' },
-            { id: 'm02-l03', title: 'How to make it interview you',         duration: '9:00',  playbackId: 'L2uzGdAzI02bEMCzY7C8yeU37xBz7QPCi02bRcKZmWkpI' },
-            { id: 'm02-l04', title: 'Specific, vague, or start again',      duration: '10:00', playbackId: '7zRPNu00x2fbR9wsdhYJ7DgZDksZBCAcxw001aGnhBRD00' },
-            { id: 'm02-l05', title: 'Mistakes everyone makes in week one',  duration: '11:00', playbackId: 'KdGHcND1d301cnb00bmDWvNGx9EqAUMZJfF4lJpPw9wlw' },
-            { id: 'm02-l06', title: 'Saving prompts, and your Cleared To Try', duration: '10:00', playbackId: 'yqlLO02zp01KJkNj7YTTmV2kiddZp2JMd027GwUFRiOtl8' },
+            { id: 'm02-l01', title: 'Prompting in plain English',           duration: '5:42', playbackId: 'gaLM02BsfpzQzkxeBhpMa1rANZeBw9tYIomTZKC2SM1w' },
+            { id: 'm02-l02', title: 'The four flight controls',             duration: '6:30', playbackId: 'Is43ELyauMXB8BICTl9vZCSr3PVNlNEwXyLFnhnjVNo' },
+            { id: 'm02-l03', title: 'How to make it interview you',         duration: '5:57',  playbackId: 'bxh1At4jl5xK0244T3U2g02yZrl99sq025G006s2pqIUnjQ' },
+            { id: 'm02-l04', title: 'Specific, vague, or start again',      duration: '6:09', playbackId: 'gE02TJuk9SGNTMm5rOzoF9GsoiMJoTByUzeYuP8He1L00' },
+            { id: 'm02-l05', title: 'Mistakes everyone makes in week one',  duration: '5:45', playbackId: 'tyoRr1300SybFKpl3Z59nXBpelGi9yHJFwrSnqRc01gaM' },
+            { id: 'm02-l06', title: 'Saving prompts, and your Cleared To Try', duration: '6:05', playbackId: '9n5zUncUvoLCo4uZ6REFhOBbsfNAwxxK8owZE4boBNE' },
         ]
     },
     {
@@ -50,12 +50,12 @@ const MODULES = [
         subtitle: 'AI for your actual life, six everyday paths',
         free: false,
         lessons: [
-            { id: 'm03-l01', title: 'Welcome to the air, and Path A: Writing',        duration: '13:00', playbackId: 'lg8Pvv88jB02dQ7gcz02eBqi9cTMOCiHLtZH00nyYO6Evg' },
-            { id: 'm03-l02', title: 'Path B: Summarising long things',                duration: '10:00', playbackId: 'GCX02VlbVtSc1gLddLdKn46GgQ9aTjlBDBiSrYpBYEQo' },
-            { id: 'm03-l03', title: 'Path C: Planning anything',                      duration: '11:00', playbackId: '79i5WiPwY4bxWjaLtDKnW6Js4Me2rlDZl702007RAJqA8' },
-            { id: 'm03-l04', title: 'Path D: Research that doesn\'t lie to you',      duration: '11:00', playbackId: '59UmtdItPslDq44JRwTTFqOab01ppgJZyMRGGDZ33HKk' },
-            { id: 'm03-l05', title: 'Path E: Health information, calmly',             duration: '9:00',  playbackId: 'GY42VBqSOGh3sc1NKWGO00EJ00ik0002taDpSbwuJs02j8BE' },
-            { id: 'm03-l06', title: 'Path F: Money and admin, and your Cleared To Try', duration: '12:00', playbackId: 'TrlkMd1vASl302S1rp8AqMXJ9F7oD1V274Daa57bj023Q' },
+            { id: 'm03-l01', title: 'Welcome to the air, and Path A: Writing',        duration: '9:33', playbackId: 'mtKmm7olIjyqDG9AmA2aCw1kXOAwloDLJspf3j28CkQ' },
+            { id: 'm03-l02', title: 'Path B: Summarising long things',                duration: '6:57', playbackId: 'dmhaYsdC7aGVXYXjtfbwv6IFh32LRWy19qULZu6tTZc' },
+            { id: 'm03-l03', title: 'Path C: Planning anything',                      duration: '7:36', playbackId: 'f4qcUtNXcoEqr015VAVG5L3yWK00BGk01uUMN9ZNSxXxLQ' },
+            { id: 'm03-l04', title: 'Path D: Research that doesn\'t lie to you',      duration: '7:39', playbackId: '8VnlvZ1lr5SLCY6X9h02MIb01Sf194nBKjUnQxVUZ331o' },
+            { id: 'm03-l05', title: 'Path E: Health information, calmly',             duration: '8:14',  playbackId: '8mhVzFjoGqfW6mQSCkVIfxBO00LbL6MudxnILSJhGEGk' },
+            { id: 'm03-l06', title: 'Path F: Money and admin, and your Cleared To Try', duration: '11:06', playbackId: 'ZHddfdJ7Y7TWE1fs3pSnwbuDxvzJ1k01xVd01VsabXf2s' },
         ]
     },
     {
@@ -67,12 +67,12 @@ const MODULES = [
         pickYourTrack: true,
         trackCount: 1,
         lessons: [
-            { id: 'm04-l01',     title: 'Choosing your project',                       duration: '12:00', playbackId: '8Cta2OytiQwevCL6b01duzTIAWqGTK7G02V5dImeth2qI', required: true },
-            { id: 'm04-track-a', title: 'Track A: Write something',                    duration: '12:00', playbackId: 'nWK4j3ZAgOhFngb00j00FLyaaF1YAKLAGMqVZxXqd3CBo', track: 'A' },
-            { id: 'm04-track-b', title: 'Track B: Start something',                    duration: '12:00', playbackId: 'qjNE01aM00ye9sPtCbgiCN2ZJ4mBA5VYRXg009kg8qxE00Y', track: 'B' },
-            { id: 'm04-track-c', title: 'Track C: Sort something',                     duration: '12:00', playbackId: '9OM01a4RlmLe5fmekL9yKunok00j5rbem572DE4KQZNS4', track: 'C' },
-            { id: 'm04-track-d', title: 'Track D: Learn something',                    duration: '12:00', playbackId: 'hYTS02t801mcJx33v0100fwYD3EWUOT5i00WW22S6IkGJqZI', track: 'D' },
-            { id: 'm04-l06',     title: 'Locking your scope, and your Cleared To Try', duration: '12:00', playbackId: 'hq01kV6HRBUbaj7DEhCZE4BXbbKJIZcmpGZVv02tGzYaE', required: true },
+            { id: 'm04-l01',     title: 'Choosing your project',                       duration: '2:21', playbackId: 'hMz70202kL00ojd881E1qF00W2KMXtswtoHjbtpYdg2ZAH00', required: true },
+            { id: 'm04-track-a', title: 'Track A: Write something',                    duration: '10:54', playbackId: 'v01LmkcItpxBBc89DE5Es1Stt7Vy7Uw6owLG67i01tGv4', track: 'A' },
+            { id: 'm04-track-b', title: 'Track B: Start something',                    duration: '9:25', playbackId: 'yJILr01k9Bm6pajEKkyChFoGaYynKqwogKELYmvW00EoA', track: 'B' },
+            { id: 'm04-track-c', title: 'Track C: Sort something',                     duration: '10:04', playbackId: '00pjSzPezaePp6mxTQS8MXH8vts5YLXWl021Xf00nxYr4g', track: 'C' },
+            { id: 'm04-track-d', title: 'Track D: Learn something',                    duration: '10:02', playbackId: 'mMVL7637Cj00I1302XDfSs00mp01yO4x5RIImHg01EZkuz3I', track: 'D' },
+            { id: 'm04-l06',     title: 'Locking your scope, and your Cleared To Try', duration: '2:29', playbackId: 'c01wmCeLujXDbtpcizRH7JNco8kkVgn4pnqw7SesOWM8', required: true },
         ]
     },
     {
@@ -82,12 +82,12 @@ const MODULES = [
         subtitle: 'What to watch for, what to protect',
         free: false,
         lessons: [
-            { id: 'm05-l01', title: 'Hallucinations: when the crew makes things up',   duration: '10:00', playbackId: 'FcGiT01ssUS5mYdtmMuLT6XXtMshYaiIkpf24K1xTY1c' },
-            { id: 'm05-l02', title: 'Confidently wrong vs quietly right',              duration: '9:00',  playbackId: 'a3S48iYUkHOUIQ4Un02XjFV01bwncrxyLyqYqF02Zei0202g' },
-            { id: 'm05-l03', title: 'The five scams to see coming',                    duration: '14:00', playbackId: 'x003wARG6GFD5K3egltwsJd02EoyPXL80081Ps18X017401M' },
-            { id: 'm05-l04', title: 'Your privacy rights, in plain English',           duration: '8:00',  playbackId: 'Uok2fFvV2iTp1ilGKqKu2rodGmIFWBSL8xTN8HyCmkE' },
-            { id: 'm05-l05', title: 'The never-share list',                            duration: '8:00',  playbackId: 'Pan02OuQOI9OScgdN02lJoXghYhKUTVf7lcPDyLyhGNqk' },
-            { id: 'm05-l06', title: 'Trust, verify, or walk away, and your Cleared To Try', duration: '10:00', playbackId: '5szyVBoHsjufu01FV7ix9yx2Y5CDIY6M8Y4hDvPcDBZI' },
+            { id: 'm05-l01', title: 'Hallucinations: when the crew makes things up',   duration: '9:36', playbackId: 'thCcI02QR2kTkUl9tD4ZkoX00f00ABR5vVPDxWQbiimk5w' },
+            { id: 'm05-l02', title: 'Confidently wrong vs quietly right',              duration: '7:33',  playbackId: 'Mi02a4pmOLdIVuuDi4RyJmlwvO2FSgEc4HjvO98gN024k' },
+            { id: 'm05-l03', title: 'The five scams to see coming',                    duration: '8:32', playbackId: 'mnGWYY3RdQPNp3JNubuQd8402aPn4Aob64E01sC02ldM1s' },
+            { id: 'm05-l04', title: 'Your privacy rights, in plain English',           duration: '6:08',  playbackId: 'He5pt2PFeB98DdwCYgTS1Ts9M5EP00N6von996KxTb9c' },
+            { id: 'm05-l05', title: 'The never-share list',                            duration: '6:22',  playbackId: 'xgj2bCsMmI2aQLu5x1uXVnOVoAW3DQZawka4rY2Z9dY' },
+            { id: 'm05-l06', title: 'Trust, verify, or walk away, and your Cleared To Try', duration: '7:55', playbackId: 'bXfCpKItk9OR7XIqB00AOqiazjzUPoxvZTjRYr8OHnB00' },
         ]
     },
     {
@@ -97,12 +97,12 @@ const MODULES = [
         subtitle: 'Building a lasting practice',
         free: false,
         lessons: [
-            { id: 'm06-l01', title: 'One page, one habit, one tool',                   duration: '10:00', playbackId: 'LGHexfIHLwkQwIkv3XxK00z00B9pGyiXcj014RWQgrkUx8' },
-            { id: 'm06-l02', title: 'Knowing when NOT to use AI',                      duration: '10:00', playbackId: 'Sot02uS7gAitG4vTFwc01uEAo6IkAckbDBEDKiqZ1LV1I' },
-            { id: 'm06-l03', title: 'Staying current without staying anxious',         duration: '9:00',  playbackId: 'cnTEVnzoztGQ02XjWtMacEmaEf014pin01kcOHx8UlbUmk' },
-            { id: 'm06-l04', title: 'Paid tools: worth it, and not',                   duration: '9:00',  playbackId: 'YuVKyJDodg2mFa9r5Sh2SrujBnr802PtIj8zGFlAXAJY' },
-            { id: 'm06-l05', title: 'Bringing someone along',                          duration: '10:00', playbackId: 'exa00ZJea7w4vaCqdtrvJsE8nvOP9fn101qrN1YhD88No' },
-            { id: 'm06-l06', title: 'Final reflection, and your last Cleared To Try',  duration: '10:00', playbackId: 'Yu67Nk5e2VK4WdYc6NzzGi00orPVBoPx7Si4t1yDO8M00' },
+            { id: 'm06-l01', title: 'One page, one habit, one tool',                   duration: '7:15', playbackId: 'EtA00qwDyCxeBqIEsBYWgJOwfPsfuJ4kR5YqR3ALF502w' },
+            { id: 'm06-l02', title: 'Knowing when NOT to use AI',                      duration: '6:12', playbackId: 'oX9NtU0000MRZcEMraMgK85imVnGlQWu00QS6uUehFy00Pc' },
+            { id: 'm06-l03', title: 'Staying current without staying anxious',         duration: '6:34',  playbackId: 'i8901YAL4g7102X5iORYjb9RGwKmR64Z9ueU002bNcpkr00' },
+            { id: 'm06-l04', title: 'Paid tools: worth it, and not',                   duration: '5:49',  playbackId: 'LzS4J5HIqAt02vftNr45uK8reEkY4n15xDsvr3C00k5IE' },
+            { id: 'm06-l05', title: 'Bringing someone along',                          duration: '5:53', playbackId: '3xZOlaXqDs4zgnmKeuq5Z6dNlmxTi4RlgutRCMa2WBw' },
+            { id: 'm06-l06', title: 'Final reflection, and your last Cleared To Try',  duration: '6:03', playbackId: '02DTrYqrEKyxuPX4WD6H6SbUluGfZBgw1l8SPwbK00L3I' },
         ]
     }
 ];
