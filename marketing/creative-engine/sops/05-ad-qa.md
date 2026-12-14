@@ -13,7 +13,7 @@ Run every item against every asset. Verbatim answers, not vibes.
 ### Truth (fail any of these and the asset dies, not the wording)
 
 1. Every factual claim appears in `../research/product-facts.md`, current
-   version. Price, module count, hours, free Module 1, lifetime access: check
+   version. Price, module count, hours, free Module 1, 12 months' access: check
    each against the file, not memory.
 2. Nothing advertised that does not exist today. If the videos are still
    pending, no ad says "6 to 8 hours of video" in a way that sells the course
