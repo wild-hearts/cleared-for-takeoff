@@ -115,9 +115,21 @@
         ? 'kids.html?track=' + (_q.get('track') === 'senior' ? 'senior' : 'junior')
         : 'dashboard.html';
 
+    // ─── "Start Free Preview" buttons link here with ?preview=1. ─────────────
+    // Before Dec 2026 they landed on the "Welcome back" sign-in tab, so a new
+    // visitor had to find and press the second tab. A signed-in student keeps
+    // their session and goes to the dashboard as before.
+    const WANTS_PREVIEW = _q.get('preview') === '1';
+    if (_q.get('tab') === 'free' || window.location.hash === '#free') switchTab('free');
+
     // ─── Already signed in (or free preview active)? Go to the destination. ───
     (async function () {
         if (isPreview()) { window.location.href = 'dashboard.html'; return; }
+        if (WANTS_PREVIEW) {
+            const s = await currentSession();
+            if (s) { window.location.href = NEXT_DEST; return; }
+            startFreePreview(); return;
+        }
         const session = await currentSession();
         if (session) window.location.href = NEXT_DEST;
     })();
