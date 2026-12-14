@@ -151,7 +151,7 @@ surprised:
 ### Phase 3, belief
 
 - Navigation cut to five items plus a subdued Student login.
-- `$49 AUD, once. Lifetime access. Not a subscription.` above the fold.
+- `$49 AUD, once. 12 months' access. Not a subscription.` above the fold.
 - "What this course is not" moved from section 9 to section 3.
 - Founder credibility block above pricing, using your own About copy.
 - Type system unified: the course area was downloading Outfit and Inter from Google

@@ -9,7 +9,7 @@ vault.
 
 **Product vault** (`../research/product-facts.md`): the product catalogue with
 features, facts only. No adjectives, no benefits, no positioning. "Six modules,
-roughly 6 to 8 hours of video, $49 AUD once, Module 1 free, lifetime access,
+roughly 6 to 8 hours of video, $49 AUD once, Module 1 free, 12 months' access,
 quarterly updates" is a fact. "Life-changing" is not, and it does not go in this
 file. The vault also records what does **not** exist yet (course videos pending,
 workbook pending), because the QA SOP checks claims against this file and "only

@@ -11,7 +11,7 @@ date. Anything marked ⚠ needs verifying before it appears in an ad.
 
 - Self-paced online course, six modules: Pre-Flight Checks, Cleared For Taxi,
   Cleared For Takeoff, In The Air, Holding Pattern, Final Approach.
-- $49 AUD, one payment, not a subscription. Lifetime access. Quarterly updates.
+- $49 AUD, one payment, not a subscription. 12 months' access. Quarterly updates.
 - Module 1 is free, no payment details required to start.
 - Covers ChatGPT, Claude, Gemini and Copilot. No code anywhere in it.
 - Tailored versions by field with their own worked examples and copy-paste
