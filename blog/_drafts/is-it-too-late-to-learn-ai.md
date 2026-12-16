@@ -34,7 +34,7 @@ The quiet ones, the people who say "I really do not understand any of this", are
 
 I am not an engineer. I have never written a line of production code in my life.
 
-My background is words and process. I trained as a linguist, then practised as a lawyer, then managed operations in commercial aviation. Useful skills, none of them technical in the way people assume you need.
+My background is words and process, not code. Useful skills, none of them technical in the way people assume you need.
 
 When these tools arrived, I learned them the only way that actually works. I showed up. I tried things. Some of it failed, and a fair amount of it was clumsy at first. I kept what worked and threw away what did not. There was no course I could take in 2022, because the tools were too new for anyone to have written one yet. I just used them, daily, badly at first, then less badly.
 
