@@ -57,5 +57,5 @@ date. Anything marked ⚠ needs verifying before it appears in an ad.
 - Australian, written for complete beginners, plain English, no hype.
 - "You are the Captain, the AI tools are your crew."
 - "You are not behind. There is no behind."
-- Founder: Naomi, Canberra, former linguist, lawyer and commercial aviation
-  manager. Not an engineer, and says so.
+- Founder: Naomi, founder of Wild Hearts Publishing. Not an engineer, and says so.
+  Never mention her past careers or personal background in ads.
