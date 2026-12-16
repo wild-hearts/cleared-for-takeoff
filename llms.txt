@@ -34,7 +34,7 @@ Not for: developers, engineers, or anyone wanting to build with APIs. There is n
 
 ## Key facts
 
-- Price: $49 AUD, one payment, not a subscription. 12 months' access. Module 1 free, no payment details to start.
+- Price: $49 AUD, one payment, not a subscription. 12 months' access, then a discounted renewal price for returning students. Module 1 free, no payment details to start.
 - Refunds: covered by the Australian Consumer Law. https://www.clearedfortakeoff.com.au/refunds/
 - Language and audience: Australian English, written for complete beginners.
 - Philosophy: you stay in control ("you are the Captain, the AI tools are your crew"); privacy-first; honesty over hype; nobody is behind.
