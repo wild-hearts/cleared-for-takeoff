@@ -51,7 +51,16 @@ function signMuxToken(playbackId, keyId, privateKeyPem) {
 // Verify the signed-in user holds an active paid entitlement.
 // Resolves the user from their Supabase access token, then checks the
 // entitlements table with the service-role key (which bypasses RLS).
-async function hasEntitlement(req) {
+// Which entitlement products unlock a given thing. Adult content: any active
+// entitlement that is not a kids track. Kids track: that track, or kids-all.
+// Without this, a kids purchase unlocked the adult course and the reverse.
+function entitlementFilter(scope) {
+    if (scope === 'junior') return 'product=in.(kids-junior,kids-all)';
+    if (scope === 'senior') return 'product=in.(kids-senior,kids-all)';
+    return 'product=not.in.(kids-junior,kids-senior,kids-all)';
+}
+
+async function hasEntitlement(req, scope) {
     const auth  = req.headers['authorization'] || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
     if (!token) return false;
@@ -75,7 +84,7 @@ async function hasEntitlement(req) {
 
         // 2. Check for an active entitlement (service role bypasses RLS)
         const entRes = await fetch(
-            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&select=id&limit=1`,
+            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&${entitlementFilter(scope)}&select=id&limit=1`,
             { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } });
         if (!entRes.ok) return false;
         const rows = await entRes.json();
@@ -110,7 +119,9 @@ module.exports = async function handler(req, res) {
 
     // 2. Check access — free preview lessons are open; paid lessons need an entitlement
     const isFreePreview = lessonData.moduleData.free === true;
-    if (!isFreePreview && !(await hasEntitlement(req))) {
+    // Kids lessons need that kids track; adult lessons need the adult course.
+    const scope = lessonData.moduleData.kids ? lessonData.moduleData.id : 'adult';
+    if (!isFreePreview && !(await hasEntitlement(req, scope))) {
         return res.status(403).json({ error: 'Sign in with your course account to watch this lesson' });
     }
 

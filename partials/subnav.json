@@ -16,7 +16,7 @@
     { "href": "#tracks", "label": "The two tracks" },
     { "href": "#safe", "label": "For parents" },
     { "href": "#curriculum", "label": "What they learn" },
-    { "href": "#waitlist", "label": "Join the waitlist" }
+    { "href": "#enrol", "label": "Prices and enrolment" }
   ],
 
   "_audience_default": [

@@ -68,7 +68,7 @@
     <div class="dashboard-hero">
         <h1 id="track-title">Loading…</h1>
         <p id="track-blurb"></p>
-        <p class="cred-banner">Earns the <b id="cred-name"></b></p>
+        <p class="cred-banner">Ends with a <b id="cred-name"></b></p>
         <div class="progress-bar-wrap">
             <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
         </div>
@@ -119,7 +119,7 @@ async function init() {
 function render() {
     document.getElementById('track-title').textContent = TRACK.title + ' (' + TRACK.ages + ')';
     document.getElementById('track-blurb').textContent = TRACK.blurb;
-    document.getElementById('cred-name').textContent   = TRACK.credential;
+    document.getElementById('cred-name').textContent   = trackKey === 'senior' ? 'demo day' : 'showcase week';
 
     const total     = TRACK.weeks.length;
     const completed = TRACK.weeks.filter(w => STATE.progress[w.id]).length;

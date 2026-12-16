@@ -35,8 +35,9 @@ const RESOURCES = {
     'first-flights': { file: 'first-flights.pdf', name: 'The Tool Hangar, First Flights.pdf',               free: false },
 };
 
-// Same check the video token endpoint uses: resolve the user from their Supabase
-// access token, then look for an active entitlement using the service role.
+// Same check the video token endpoint uses for adult lessons: resolve the user
+// from their Supabase access token, then look for an active adult-course
+// entitlement (a kids track purchase does not unlock these PDFs).
 async function hasEntitlement(req) {
     const auth = req.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
@@ -59,7 +60,7 @@ async function hasEntitlement(req) {
         if (!user || !user.id) return false;
 
         const entRes = await fetch(
-            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&select=id&limit=1`,
+            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&product=not.in.(kids-junior,kids-senior,kids-all)&select=id&limit=1`,
             { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } });
         if (!entRes.ok) return false;
         const rows = await entRes.json();
