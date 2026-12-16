@@ -8,7 +8,7 @@ readingTime: "7 min read"
 
 If you have ever typed something into ChatGPT and then thought, "wait, where does that go?", this article is for you. The worry is real and the fix is mostly simple. There is one setting in each tool that decides whether your conversations get used to improve the model. Most people never touch it because they never knew it was there.
 
-I use these tools every day. I have written 14 books and made 216 songs with AI, and I am not an engineer. I learned this the same way you will, by clicking around until I understood what each switch actually did. So let me save you the clicking.
+I use these tools every day, and I am not an engineer. I learned this the same way you will, by clicking around until I understood what each switch actually did. So let me save you the clicking.
 
 ## Quick answer
 

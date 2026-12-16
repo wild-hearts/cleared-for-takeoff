@@ -18,7 +18,7 @@ Not for: developers, engineers, or anyone wanting to build with APIs. There is n
 
 - Self-paced course: six short modules taking a beginner from cautious to a confident weekly AI habit. $49 AUD, one payment, 12 months' access, quarterly updates. Module 1 is free with no payment details required. Roughly 6 to 8 hours of video. Covers ChatGPT, Claude, Gemini and Copilot. https://www.clearedfortakeoff.com.au/
 - The six modules: Pre-Flight Checks, Cleared For Taxi, Cleared For Takeoff, In The Air, Holding Pattern, Final Approach.
-- Tailored versions by field, each with its own worked examples and copy-paste prompts:
+- Pages by field, each showing how the same course fits that field, with example prompts to try:
   - Trades and construction: https://www.clearedfortakeoff.com.au/for-trades/
   - Small business: https://www.clearedfortakeoff.com.au/for-small-business/
   - Professionals: https://www.clearedfortakeoff.com.au/for-professionals/
