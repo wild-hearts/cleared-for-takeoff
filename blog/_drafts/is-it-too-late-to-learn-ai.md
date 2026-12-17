@@ -38,7 +38,7 @@ My background is words and process, not code. Useful skills, none of them techni
 
 When these tools arrived, I learned them the only way that actually works. I showed up. I tried things. Some of it failed, and a fair amount of it was clumsy at first. I kept what worked and threw away what did not. There was no course I could take in 2022, because the tools were too new for anyone to have written one yet. I just used them, daily, badly at first, then less badly.
 
-Since then I have written 14 books and made 216 songs with AI as my crew. I am not telling you that to impress you. I am telling you because I want you to see the honest shape of it. None of that came from being technical. It came from showing up regularly and being willing to be a beginner for a while. That is available to you too.
+Since then AI has become part of my working week. None of that came from being technical. It came from showing up regularly and being willing to be a beginner for a while. That is available to you too.
 
 ## The real cost is not starting late
 

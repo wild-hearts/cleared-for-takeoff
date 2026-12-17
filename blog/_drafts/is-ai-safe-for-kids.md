@@ -8,7 +8,7 @@ readingTime: "7 min read"
 
 You have probably watched your child type a question into ChatGPT, or seen an AI feature pop up inside an app they already use, and felt a small knot of worry. Is this safe? Is it going to do their homework for them, feed them something it shouldn't, or quietly learn too much about them? That worry is reasonable, and you are not behind for having it.
 
-I am Naomi Shiels. I founded Cleared For Take-Off Academy, and I use these tools every day. I have written 14 books and made 216 songs with AI in the loop. I am not an engineer. I learned the same way you and your child will, by showing up and trying things and paying attention to what went wrong. So this is the guide I wish someone had handed me, written for one parent who is a bit nervous, not for a crowd.
+I am Naomi Shiels. I founded Cleared For Take-Off Academy, and I use these tools every day. I am not an engineer. I learned the same way you and your child will, by showing up and trying things and paying attention to what went wrong. So this is the guide I wish someone had handed me, written for one parent who is a bit nervous, not for a crowd.
 
 ## Quick answer
 
