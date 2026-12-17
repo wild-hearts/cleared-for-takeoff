@@ -15,7 +15,7 @@ const KIDS_TRACKS = {
         ages: '8–11',
         accent: '#C8862B',                 // amber
         credential: 'AI Flight Log – Level 1',
-        blurb: 'Ground school to first solo. Ten weekly flights, an animated instructor, and a real credential at the end.',
+        blurb: 'Ground school to first solo. Ten weekly flights, an animated instructor, and a showcase at the end.',
         weeks: [
             { id: 'jr-w01', week: 1,  title: 'What is AI?',              subtitle: 'Say what AI is and what it is not',                duration: '5:38',  free: true },
             { id: 'jr-w02', week: 2,  title: 'Talking to AI safely',     subtitle: 'Clear instructions, and staying safe',            duration: '5:32',  free: false },

@@ -29,7 +29,7 @@ Not for: developers, engineers, or anyone wanting to build with APIs. There is n
   - Non-profits and community: https://www.clearedfortakeoff.com.au/for-nonprofits/
   - Hospitality and retail: https://www.clearedfortakeoff.com.au/for-hospitality-retail/
   - Real estate and property: https://www.clearedfortakeoff.com.au/for-property/
-- Kids and Teens (in development): Junior AI Navigators (ages 8 to 11) and Senior AI Pilots (ages 12 to 16), ten weekly lessons each, animated instructor, parent-held accounts, credentials on completion. Waitlist open. https://www.clearedfortakeoff.com.au/kids-and-teens/
+- Kids and Teens: Junior AI Navigators (ages 8 to 11) and Senior AI Pilots (ages 12 to 16), ten weekly lessons each, animated instructor, parent-held accounts, each ending in a showcase project. A$49 per track or A$79 for both, one payment, 12 months' access. https://www.clearedfortakeoff.com.au/kids-and-teens/
 - Consulting and group training: AI readiness assessment, implementation roadmap, tailored training and ongoing advisory, plus programs for libraries, community groups and member organisations. https://www.clearedfortakeoff.com.au/#consulting
 
 ## Key facts
