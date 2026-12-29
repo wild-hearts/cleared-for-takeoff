@@ -7,7 +7,8 @@ import { generateKeyPairSync } from 'node:crypto';
 const require = createRequire(import.meta.url);
 
 const { RATINGS: SERVER, LESSON_MAP } = require('../api/video-library.js');
-const { RATINGS: CLIENT, RATING_PRICE, RATINGS_BUNDLE_PRICE } = require('../course/ratings-library.js');
+const { RATINGS: CLIENT, RATING_PRICE, RATINGS_BUNDLE_PRICE, RATING_ACCESS_DAYS } = require('../course/ratings-library.js');
+const { RATING_ACCESS_DAYS: SERVER_ACCESS_DAYS } = require('../api/video-token.js');
 const resourceHandler                 = require('../api/resource.js');
 const tokenHandler                    = require('../api/video-token.js');
 const checkoutHandler                 = require('../api/create-checkout.js');
@@ -52,6 +53,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'service';
 // PostgREST filter the handler sent to the products this buyer holds.
 let held = [];
 let lastFilter = null;
+let lastSince = null;
 global.fetch = async (url) => {
   url = String(url);
   if (url.includes('/auth/v1/user')) return { ok: true, json: async () => ({ id: 'user-1' }) };
@@ -60,7 +62,13 @@ global.fetch = async (url) => {
     const exc = url.match(/product=not\.in\.\(([^)]*)\)/);
     lastFilter = inc ? `in:${inc[1]}` : exc ? `not:${exc[1]}` : 'none';
     const list = (inc || exc)[1].split(',');
-    const rows = held.filter(p => (inc ? list.includes(p) : !list.includes(p))).map(p => ({ id: p }));
+    // 'rating-r1@31' means bought 31 days ago; no suffix means bought just now.
+    const since = url.match(/granted_at=gte\.([^&]+)/);
+    lastSince = since ? since[1] : null;
+    const rows = held.map(h => { const [p, d] = h.split('@'); return { p, at: Date.now() - Number(d || 0) * 86400000 }; })
+      .filter(h => (inc ? list.includes(h.p) : !list.includes(h.p)))
+      .filter(h => !since || h.at >= Date.parse(since[1]))
+      .map(h => ({ id: h.p }));
     return { ok: true, json: async () => rows };
   }
   throw new Error('UNEXPECTED URL ' + url);
@@ -101,6 +109,19 @@ await can('main course buyer still watches the main course', 'm02-l01', ['self_p
 await can('kids buyer still watches their track',        'jr-w02', ['kids-junior'], true, 200);
 await can('unknown lesson',                              'r5-l01', ['ratings-all'], true, 404);
 
+// 30 days of access from purchase, for the Ratings only.
+await can('30 DAYS: rating bought 29 days ago still plays',  'r1-l02', ['rating-r1@29'], true, 200);
+await can('30 DAYS: rating bought 31 days ago is locked',    'r1-l02', ['rating-r1@31'], true, 403);
+await can('30 DAYS: bundle bought 31 days ago is locked',    'r3-l06', ['ratings-all@31'], true, 403);
+await can('30 DAYS: buying again after expiry unlocks it',   'r1-l02', ['rating-r1@200', 'rating-r1'], true, 200);
+await can('30 DAYS: free lesson still plays after expiry',   'r1-l01', ['rating-r1@31'], true, 200);
+await can('30 DAYS: main course is not on the 30-day clock', 'm02-l01', ['self_paced@200'], true, 200);
+ok('30 DAYS: main course query carries no date filter', lastSince === null);
+await watch('r2-l02', ['rating-r2']);
+ok('30 DAYS: cutoff sent to the database is 30 days back',
+   Math.abs((Date.now() - Date.parse(lastSince)) / 86400000 - 30) < 0.01, String(lastSince));
+ok('30 DAYS: student page and server agree', RATING_ACCESS_DAYS === 30 && SERVER_ACCESS_DAYS === 30);
+
 // ── 2b. Cheat sheets ─────────────────────────────────────────────────────────
 function mkFileRes() {
   const r = mkRes();
@@ -126,6 +147,9 @@ for (const r of ['r1', 'r2', 'r3', 'r4'])
 await canGet('cheat sheet, owns the bundle',                   'r4-cheatsheet', ['ratings-all'], true, 200);
 await canGet('cheat sheet, no account',                        'r1-cheatsheet', [], false, 403);
 await canGet('cheat sheet, owns a different rating',           'r2-cheatsheet', ['rating-r1'], true, 403);
+await canGet('30 DAYS: cheat sheet locked after 31 days',      'r1-cheatsheet', ['rating-r1@31'], true, 403);
+await canGet('30 DAYS: cheat sheet open at 29 days',           'r1-cheatsheet', ['rating-r1@29'], true, 200);
+await canGet('30 DAYS: main course downloads have no clock',   'm2-cheatsheet', ['self_paced@200'], true, 200);
 await canGet('cheat sheet, main course does not unlock it',    'r1-cheatsheet', ['self_paced'], true, 403);
 await canGet('a rating does not unlock main course downloads', 'm2-cheatsheet', ['ratings-all'], true, 403);
 await canGet('main course buyer still gets their downloads',   'm2-cheatsheet', ['self_paced'], true, 200);

@@ -72,6 +72,10 @@ const RATINGS_BUNDLE_PRODUCT = 'ratings-all';
 const RATING_PRICE         = 19;
 const RATINGS_BUNDLE_PRICE = 49;
 
+// Days a purchased Rating stays unlocked. The server enforces the same figure
+// (RATING_ACCESS_DAYS in api/video-token.js).
+const RATING_ACCESS_DAYS = 30;
+
 function findRatingLesson(lessonId) {
     for (const rating of RATINGS) {
         const idx = rating.lessons.findIndex(l => l.id === lessonId);
@@ -80,4 +84,4 @@ function findRatingLesson(lessonId) {
     return null;
 }
 
-if (typeof module !== 'undefined') module.exports = { RATINGS, RATING_PRICE, RATINGS_BUNDLE_PRICE };
+if (typeof module !== 'undefined') module.exports = { RATINGS, RATING_PRICE, RATINGS_BUNDLE_PRICE, RATING_ACCESS_DAYS };

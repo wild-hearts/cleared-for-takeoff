@@ -46,10 +46,11 @@ const RESOURCES = {
 // entitlement (a kids track or C4TO Rating purchase does not unlock these PDFs).
 // A Rating's cheat sheet is the other way round: it needs that Rating or the
 // all-four bundle, and the main course does not unlock it.
+const { entitlementFilter } = require('./video-token.js');
+
 async function hasEntitlement(req, rating) {
-    const filter = /^r[1-4]$/.test(rating || '')
-        ? `product=in.(rating-${rating},ratings-all)`
-        : 'product=not.in.(kids-junior,kids-senior,kids-all,rating-r1,rating-r2,rating-r3,rating-r4,ratings-all)';
+    // Same rule as the videos, including the 30-day window on a Rating.
+    const filter = entitlementFilter(/^r[1-4]$/.test(rating || '') ? rating : 'adult');
     const auth = req.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
     if (!token) return false;

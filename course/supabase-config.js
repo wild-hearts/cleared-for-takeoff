@@ -61,12 +61,19 @@ async function hasKidsTrackAccess(track) {
 // The Stripe webhook sets product to 'rating-r1'..'rating-r4', or 'ratings-all'
 // for the four-Rating bundle. The server makes the same check before it signs
 // a video (api/video-token.js), so this only decides what the page shows.
+// A Rating stays unlocked for this many days after purchase. The figure lives
+// in ratings-library.js; 30 is the fallback on pages that do not load it.
+function ratingAccessDays() {
+    return typeof RATING_ACCESS_DAYS !== 'undefined' ? RATING_ACCESS_DAYS : 30;
+}
+
 async function ratingsOwned() {
     const owned = {};
     const { data, error } = await sb
         .from('entitlements')
         .select('product')
         .eq('status', 'active')
+        .gte('granted_at', new Date(Date.now() - ratingAccessDays() * 86400000).toISOString())
         .in('product', ['rating-r1', 'rating-r2', 'rating-r3', 'rating-r4', 'ratings-all']);
     if (error) { console.error('ratings entitlement check failed', error); return owned; }
     for (const row of data || []) {

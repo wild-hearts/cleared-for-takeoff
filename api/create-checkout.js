@@ -23,6 +23,13 @@
 //                                   4 Pilot in Command). Until one is set, that
 //                                   Rating's button answers "Payment not configured".
 //   STRIPE_PRICE_ID_RATINGS_ALL  →  Price ID for all four Ratings (optional bundle)
+//
+// The Ratings prices were created in Stripe (live) on 29 Dec 2026:
+//   STRIPE_PRICE_ID_RATING_1     price_1UruE6JDoNARRYalrsF2UROH  (A$19, Flight Planning)
+//   STRIPE_PRICE_ID_RATING_2     price_1UruEMJDoNARRYalPuxy6Ua5  (A$19, Autopilot)
+//   STRIPE_PRICE_ID_RATING_3     price_1UruENJDoNARRYalFuqhYCJT  (A$19, Staying Current)
+//   STRIPE_PRICE_ID_RATING_4     price_1UruEOJDoNARRYal1hkPk2na  (A$19, Pilot in Command)
+//   STRIPE_PRICE_ID_RATINGS_ALL  price_1UruEPJDoNARRYaliuZ6yJ8X  (A$49, all four)
 
 // Each saleable product maps to its price env var, the entitlement the webhook
 // should grant, and where Stripe sends the buyer afterwards.

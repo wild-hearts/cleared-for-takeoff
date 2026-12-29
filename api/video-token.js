@@ -59,10 +59,19 @@ function signMuxToken(playbackId, keyId, privateKeyPem) {
 // sold separately, so the main course does not unlock them and a Rating does
 // not unlock the main course.
 const NOT_ADULT = 'kids-junior,kids-senior,kids-all,rating-r1,rating-r2,rating-r3,rating-r4,ratings-all';
-function entitlementFilter(scope) {
+// How long a purchased Rating stays unlocked. Keep in step with
+// RATING_ACCESS_DAYS in course/ratings-library.js and the sales page copy.
+const RATING_ACCESS_DAYS = 30;
+
+function entitlementFilter(scope, now) {
     if (scope === 'junior') return 'product=in.(kids-junior,kids-all)';
     if (scope === 'senior') return 'product=in.(kids-senior,kids-all)';
-    if (/^r[1-4]$/.test(scope)) return `product=in.(rating-${scope},ratings-all)`;
+    // A Rating is bought for RATING_ACCESS_DAYS. After that the row is still
+    // there but no longer counts, and the buyer can unlock the Rating again.
+    if (/^r[1-4]$/.test(scope)) {
+        const since = new Date((now || Date.now()) - RATING_ACCESS_DAYS * 86400000).toISOString();
+        return `product=in.(rating-${scope},ratings-all)&granted_at=gte.${since}`;
+    }
     return `product=not.in.(${NOT_ADULT})`;
 }
 
@@ -168,4 +177,5 @@ module.exports = async function handler(req, res) {
     });
 };
 
-module.exports.entitlementFilter = entitlementFilter; // exported for tools/test-ratings.mjs
+module.exports.entitlementFilter = entitlementFilter; // also used by api/resource.js and tools/test-ratings.mjs
+module.exports.RATING_ACCESS_DAYS = RATING_ACCESS_DAYS;
