@@ -144,6 +144,59 @@ const KIDS_TRACKS = [
     },
 ];
 
+// ── The C4TO Ratings ─────────────────────────────────────────────────────────
+// Four short follow-on courses, six lessons each, sold separately from the main
+// course (one product per Rating, plus an all-four bundle). Lesson 1 of each
+// Rating is a free preview. 'free' is per-lesson, as it is for the kids tracks.
+// Lesson IDs match course/ratings-library.js (r1-l01..r4-l06).
+// Uploaded to Mux on 29 Dec 2026: signed playback, same settings as the rest.
+const RATINGS = [
+    {
+        id: 'r1', slug: 'rating-01', title: 'Flight Planning', rating: true,
+        lessons: [
+            { id: 'r1-l01', title: 'From one-off chats to a flight plan', duration: '1:55', playbackId: '6Tgi6002IjinjZ005PUWeOYxLu3Q8SGgZbeN7lICv8U9w', free: true  },
+            { id: 'r1-l02', title: 'Choosing the right job', duration: '2:13', playbackId: 'hA00a9EzLnN9s54ERsnIq7ssBaJDX6UajuZdSawKkK7I', free: false },
+            { id: 'r1-l03', title: 'Mapping the route', duration: '2:41', playbackId: '3Pz8tukynQE02DD6jJEf3CKw2BvVE5aozZ9yhKANnxSM', free: false },
+            { id: 'r1-l04', title: 'Writing the flight plan', duration: '2:13', playbackId: 'C4MfrzO01zZeKXm6TFSdEU3AiAl02d5200hNM6Ugj4xjg8', free: false },
+            { id: 'r1-l05', title: 'Building in the checks', duration: '2:17', playbackId: 'CnYfvgxVtXsN5HQt2IwFXCSnPcSHX1iaPet3TISXxo4', free: false },
+            { id: 'r1-l06', title: 'Fly it, then debrief', duration: '2:09', playbackId: 'zfEpPvcSxV01LrCz79dVgGXB5XTWP4hRNfy3OvvqfClo', free: false },
+        ],
+    },
+    {
+        id: 'r2', slug: 'rating-02', title: 'Autopilot', rating: true,
+        lessons: [
+            { id: 'r2-l01', title: 'You\'re already the loop', duration: '1:54', playbackId: 'MuaT9JLV6KjAFJB01H201OI01cEGLwhfRYnX7u713A8SeU', free: true  },
+            { id: 'r2-l02', title: 'Mode one. Hand over the check', duration: '2:02', playbackId: 'Wbx00oVai9aifBP1Koxz027Y02nA5NMW4N00IVKDlcbleOY', free: false },
+            { id: 'r2-l03', title: 'Mode two. Hand over the finish line', duration: '2:21', playbackId: 'gCbb400T9YdB5aYOJgyEZHtB9igst7eW42phuGJIcJqI', free: false },
+            { id: 'r2-l04', title: 'Mode three. Hand over the clock', duration: '2:09', playbackId: '2tfc43dQCFvzP01e01da6Mp6dBbS0243Md4GGuns01HIyB4', free: false },
+            { id: 'r2-l05', title: 'Mode four. Hand over the initiative', duration: '2:17', playbackId: '4hdmc02CFBIlFAaDfcWxkgajTxnI01jhYWAJbHpJP02ie00', free: false },
+            { id: 'r2-l06', title: 'Limits, logs and the disconnect button', duration: '2:31', playbackId: 'orjUIhB76NNmnruCNzJEFve2j4ws1ZusWuDfn925v1I', free: false },
+        ],
+    },
+    {
+        id: 'r3', slug: 'rating-03', title: 'Staying Current', rating: true,
+        lessons: [
+            { id: 'r3-l01', title: 'You don\'t need to keep up', duration: '1:56', playbackId: '00E5douay00IDS3ACHpF37k5K2s01ZY6ObFUFpFyVCeQ14', free: true  },
+            { id: 'r3-l02', title: 'Your relevance filter', duration: '2:17', playbackId: '2eLpoTbJ00FsGytx2r3aoBX7NyaH00mHgD8eAvsOQtfek', free: false },
+            { id: 'r3-l03', title: 'The scan', duration: '2:13', playbackId: 'Q9XipFYk9HlqyH1HmsoCFefc1rtgn3F4rr600oSXt00do', free: false },
+            { id: 'r3-l04', title: 'The brief', duration: '2:19', playbackId: 'rrXJSZ8IU5T6AuKjViZD9AHMtGAq1MAjXwmr6S00JLaQ', free: false },
+            { id: 'r3-l05', title: 'One small try', duration: '2:18', playbackId: 'IMayOVV01ak64sXJ02RswjtC1gKks87pJcdMVr7401gA98', free: false },
+            { id: 'r3-l06', title: 'Teaching the filter', duration: '2:16', playbackId: '6psEWJsJj8uEcdhio3Ycvq7uMRvLwYxTP6S4bDa4hyo', free: false },
+        ],
+    },
+    {
+        id: 'r4', slug: 'rating-04', title: 'Pilot in Command', rating: true,
+        lessons: [
+            { id: 'r4-l01', title: 'Passenger or pilot', duration: '2:07', playbackId: 'V001fdZKc2LeOqyF2E2r2TxjxOKUPKo2RR2tAcP6cfpo', free: true  },
+            { id: 'r4-l02', title: 'You decide first', duration: '2:16', playbackId: '83qQ013CWX02npfL01vkEFMfrxJ9XJk2cpjEW2YfKjCdyI', free: false },
+            { id: 'r4-l03', title: 'Know what\'s worth doing', duration: '2:29', playbackId: '02PhFF2m9a9kBrwd00201CiqWQlwuUAcU2EDxB201YjAV9E', free: false },
+            { id: 'r4-l04', title: 'Know what to check', duration: '2:39', playbackId: 'BxH4i01LvVtyLFDkV1BJwZKw2OwYMKrXab01BLwXK4pp4', free: false },
+            { id: 'r4-l05', title: 'Know when it\'s wrong', duration: '2:46', playbackId: 'Mp9wV2r6xfKY00aezwBtWrxYgWyP5yuKCAKaRt7LCILA', free: false },
+            { id: 'r4-l06', title: 'Your command rules', duration: '2:34', playbackId: 'xKcizn01CeqMK6SOk025yDtC5CQgmYg9gubuAyNbAECpE', free: false },
+        ],
+    },
+];
+
 // Flat lookup map: lessonId → { ...lesson, module: moduleObj }
 const LESSON_MAP = {};
 for (const mod of MODULES) {
@@ -161,5 +214,14 @@ for (const track of KIDS_TRACKS) {
         };
     }
 }
+// Ratings lessons: gated the same way, per Rating. moduleData.id is 'r1'..'r4'.
+for (const rating of RATINGS) {
+    for (const lesson of rating.lessons) {
+        LESSON_MAP[lesson.id] = {
+            ...lesson,
+            moduleData: { id: rating.id, slug: rating.slug, title: rating.title, rating: true, free: lesson.free === true },
+        };
+    }
+}
 
-module.exports = { MODULES, KIDS_TRACKS, LESSON_MAP };
+module.exports = { MODULES, KIDS_TRACKS, RATINGS, LESSON_MAP };

@@ -92,7 +92,8 @@ module.exports = async function handler(req, res) {
         // purchases (e.g. group-training Payment Links, which should set their
         // metadata entitlement_product to 'group') are handled manually, so a
         // group buyer is NOT given a free course login.
-        const COURSE_PRODUCTS = ['self_paced', 'kids-junior', 'kids-senior', 'kids-all'];
+        const COURSE_PRODUCTS = ['self_paced', 'kids-junior', 'kids-senior', 'kids-all',
+            'rating-r1', 'rating-r2', 'rating-r3', 'rating-r4', 'ratings-all'];
         const isCourse = COURSE_PRODUCTS.includes(product);
 
         console.log(`New purchase: ${email} (${product}${isCourse ? '' : ', no auto-grant'})`);
