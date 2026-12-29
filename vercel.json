@@ -9,6 +9,9 @@
   "functions": {
     "api/resource.js": {
       "includeFiles": "api/_files/**"
+    },
+    "api/certificate.js": {
+      "includeFiles": "api/_certificate/**"
     }
   },
   "headers": [

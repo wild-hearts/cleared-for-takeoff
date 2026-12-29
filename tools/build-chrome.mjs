@@ -138,8 +138,10 @@ const SITE_NAME = 'Cleared For Take-Off Academy';
 function metaContent(html, attr, value) {
   const m = html.match(new RegExp(`<meta[^>]*${attr}=["']${escapeRe(value)}["'][^>]*>`, 'i'));
   if (!m) return null;
-  const c = m[0].match(/content=["']([^"']*)["']/i);
-  return c ? c[1] : null;
+  // Match the closing quote to the opening one, so an apostrophe inside a
+  // double-quoted description ("12 months' access") does not cut it short.
+  const c = m[0].match(/content=(["'])(.*?)\1/i);
+  return c ? c[2] : null;
 }
 
 const decodeEnt = (s) => String(s).replace(/&amp;/g, '&');

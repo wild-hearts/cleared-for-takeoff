@@ -22,17 +22,17 @@
 //
 // Environment variables read (values are never returned or logged):
 //   STRIPE_SECRET_KEY            the live secret or restricted key
-//   STRIPE_PRICE_ID_SELF_PACED   price id for the A$49 self-paced course
+//   STRIPE_PRICE_ID_SELF_PACED   price id for the A$19 self-paced course
 //
 // Response is always JSON, always Cache-Control: no-store, and never contains
 // key material. 200 means the till works. 503 means it does not, and `reason`
 // says which link in the chain broke.
 
-// The A$49 self-paced course, in the smallest currency unit. If this price ever
+// The A$19 self-paced course, in the smallest currency unit. If this price ever
 // legitimately changes, this constant changes with it in the same commit, and
 // the check going red in between is the point rather than a nuisance.
 const EXPECTED_CURRENCY    = 'aud';
-const EXPECTED_UNIT_AMOUNT = 4900;
+const EXPECTED_UNIT_AMOUNT = 1900;
 
 module.exports = async function handler(req, res) {
     // Without no-store, Vercel's edge can cache an ok:true and go on serving it

@@ -44,7 +44,7 @@ async function t(name, env, stub, method, expectStatus, check) {
 }
 
 const GOOD = { STRIPE_SECRET_KEY: 'sk_live_' + 'x'.repeat(90), STRIPE_PRICE_ID_SELF_PACED: 'price_123' };
-const PRICE_OK = { active: true, livemode: true, currency: 'aud', unit_amount: 4900 };
+const PRICE_OK = { active: true, livemode: true, currency: 'aud', unit_amount: 1900 };
 
 await t('POST is rejected', GOOD, null, 'POST', 405, (b, calls) => calls ? 'called Stripe on a POST' : null);
 await t('key missing', { STRIPE_PRICE_ID_SELF_PACED: 'price_123' }, null, 'GET', 503,
@@ -67,12 +67,12 @@ await t('price archived', GOOD, okRes(200, { ...PRICE_OK, active: false }), 'GET
   (b) => b.reason === 'price_mismatch' && b.mismatched.includes('active') ? null : 'bad body');
 await t('test-mode price', GOOD, okRes(200, { ...PRICE_OK, livemode: false }), 'GET', 503,
   (b) => b.reason === 'price_mismatch' && b.mismatched.includes('livemode') ? null : 'bad body');
-await t('wrong currency and amount', GOOD, okRes(200, { ...PRICE_OK, currency: 'usd', unit_amount: 4900 }), 'GET', 503,
+await t('wrong currency and amount', GOOD, okRes(200, { ...PRICE_OK, currency: 'usd', unit_amount: 1900 }), 'GET', 503,
   (b) => b.reason === 'price_mismatch' && b.mismatched.includes('currency') ? null : 'bad body');
 await t('price silently changed to A$59', GOOD, okRes(200, { ...PRICE_OK, unit_amount: 5900 }), 'GET', 503,
   (b) => b.reason === 'price_mismatch' && b.mismatched.includes('unit_amount') ? null : 'bad body');
 await t('everything correct', GOOD, okRes(200, PRICE_OK), 'GET', 200,
-  (b, calls) => b.ok === true && b.unit_amount === 4900 && calls === 1 ? null : 'bad body or call count ' + calls);
+  (b, calls) => b.ok === true && b.unit_amount === 1900 && calls === 1 ? null : 'bad body or call count ' + calls);
 
 console.log(`\n${pass} passed, ${fail} failed. Total simulated Stripe reads: ${stripeCalls}. Real Stripe calls: 0.`);
 process.exit(fail ? 1 : 0);

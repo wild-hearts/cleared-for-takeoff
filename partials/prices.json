@@ -2,8 +2,12 @@
   "_comment": "FT-12. Every price the site asserts, in one place. tools/check-prices.mjs verifies that no page states a price this file does not, so a stale figure fails the build instead of becoming a structured-data mismatch and, for a paid course sold in Australia, a consumer-law problem. Change a price here and in the page copy together; the check will tell you if you miss one.",
   "currency": "AUD",
   "course": {
-    "self_paced": "49.00",
-    "_note": "The self-paced course. Asserted in JSON-LD on the homepage and all ten audience pages."
+    "self_paced": "19.00",
+    "_note": "The self-paced course. Asserted in JSON-LD on the homepage and all ten audience pages. Was 49.00 until Naomi cut every course to A$19 on 29 Dec 2026. Each kids track is the same A$19, so it needs no entry of its own."
+  },
+  "kids": {
+    "both_tracks": "29",
+    "_note": "Both kids tracks together. Was A$79 beside A$49 a track. A$29 set on 29 Dec 2026 when the tracks went to A$19 each; confirmed by Naomi the same day."
   },
   "ratings": {
     "single": "19.00",

@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
     // referenced a $997 cohort, a $297 self-paced course and a $2,497 workshop, none
     // of which exist any more, so every enquiry was mislabelled or fell through.
     const enquiryLabels = {
-        'self-paced':   'Self-Paced Course ($49)',
+        'self-paced':   'Self-Paced Course ($19)',
         'group':        'Group / Team Training',
         'consulting':   'Consulting / Organisation Training',
         'general':      'General Enquiry',

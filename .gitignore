@@ -24,3 +24,5 @@ dist/
 *.wav
 *.aac
 final/
+
+node_modules/

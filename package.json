@@ -7,12 +7,16 @@
   },
   "scripts": {
     "site": "node tools/build-glossary.mjs && node tools/build-clusters.mjs && node tools/build-chrome.mjs",
-    "check": "node tools/build-glossary.mjs --check && node tools/build-clusters.mjs --check && node tools/build-chrome.mjs --check && node tools/check-prices.mjs && node tools/check-book.mjs && node tools/test-checkout-preflight.mjs && node tools/test-ratings.mjs",
+    "check": "node tools/build-glossary.mjs --check && node tools/build-clusters.mjs --check && node tools/build-chrome.mjs --check && node tools/check-prices.mjs && node tools/check-book.mjs && node tools/test-checkout-preflight.mjs && node tools/test-ratings.mjs && node tools/test-certificate.mjs",
     "chrome": "node tools/build-chrome.mjs",
     "glossary": "node tools/build-glossary.mjs",
     "clusters": "node tools/build-clusters.mjs",
     "prices": "node tools/check-prices.mjs",
-    "test:preflight": "node tools/test-checkout-preflight.mjs",
+    "test:preflight": "node tools/test-checkout-preflight.mjs && node tools/test-certificate.mjs",
     "test:ratings": "node tools/test-ratings.mjs"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "pdf-lib": "^1.17.1"
   }
 }
