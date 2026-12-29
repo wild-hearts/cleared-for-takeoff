@@ -24,7 +24,9 @@ footer .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
   border-bottom: 1px solid rgba(255,255,255,.08);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-.site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 68px; }
+/* Eight primary links plus the CTA need more room than the 1100px page column,
+   so the header (and the sub-nav under it) run to 1200px. */
+.site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 68px; max-width: 1200px; }
 .site-head::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: rgba(9,19,32,.97); box-shadow: 0 10px 26px rgba(0,0,0,.35);
@@ -39,9 +41,9 @@ footer .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 .site-head .brand b { font-family: Georgia, serif; color: #fff; font-size: 18px; letter-spacing: .02em; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .site-head .brand small { display: block; color: #9fc0de; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
 
-.site-head nav { display: flex; align-items: center; gap: 20px; font-size: 15.5px; }
-.site-head .navlinks { display: flex; align-items: center; gap: 19px; }
-/* Seven primary links plus the CTA: without nowrap the two-word labels break
+.site-head nav { display: flex; align-items: center; gap: 16px; font-size: 15.5px; }
+.site-head .navlinks { display: flex; align-items: center; gap: 14px; }
+/* Eight primary links plus the CTA: without nowrap the two-word labels break
    over two lines and the bar doubles in height. */
 .site-head nav a { color: #cfe0f0; text-decoration: none; padding: 6px 2px; white-space: nowrap; transition: color .15s ease; }
 .site-head nav a:active { color: #fff; }
@@ -81,7 +83,7 @@ footer .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 
 /* Seven links, the brand and the CTA need about 1020px on one line, so the
    hamburger has to take over earlier than the old five-link header did. */
-@media (max-width: 1080px) {
+@media (max-width: 1200px) {
   .navtoggle { display: flex; }
   .site-head .navlinks {
     position: absolute; top: 100%; left: 0; right: 0;
@@ -132,7 +134,7 @@ footer .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
   border-bottom: 1px solid rgba(255,255,255,.07);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-.subnav .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 22px; min-height: 46px; overflow-x: auto; scrollbar-width: none; }
+.subnav .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 22px; min-height: 46px; overflow-x: auto; scrollbar-width: none; }
 .subnav .wrap::-webkit-scrollbar { display: none; }
 .subnav a { color: #9fb6cc; text-decoration: none; font-size: 14.5px; white-space: nowrap; padding: 4px 0; transition: color .15s ease; }
 .subnav a:active { color: #fff; }
