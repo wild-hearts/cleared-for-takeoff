@@ -6,7 +6,7 @@ Last updated: 2026-08-07
 
 ## What this is, in one line
 
-A calm, jargon-free AI course for complete beginners, written for Australians, at $49 AUD once with 12 months' access and Module 1 free.
+A calm, jargon-free AI course for complete beginners, written for Australians, at $19 AUD once with 12 months' access and Module 1 free.
 
 ## Who it is for, and who it is not for
 
@@ -16,7 +16,7 @@ Not for: developers, engineers, or anyone wanting to build with APIs. There is n
 
 ## Courses
 
-- Self-paced course: six short modules taking a beginner from cautious to a confident weekly AI habit. $49 AUD, one payment, 12 months' access, quarterly updates. Module 1 is free with no payment details required. Roughly 6 to 8 hours of video. Covers ChatGPT, Claude, Gemini and Copilot. https://www.clearedfortakeoff.com.au/
+- Self-paced course: six short modules taking a beginner from cautious to a confident weekly AI habit. $19 AUD, one payment, 12 months' access, quarterly updates. Module 1 is free with no payment details required. Roughly 6 to 8 hours of video. Covers ChatGPT, Claude, Gemini and Copilot. https://www.clearedfortakeoff.com.au/
 - The six modules: Pre-Flight Checks, Cleared For Taxi, Cleared For Takeoff, In The Air, Holding Pattern, Final Approach.
 - Pages by field, each showing how the same course fits that field, with example prompts to try:
   - Trades and construction: https://www.clearedfortakeoff.com.au/for-trades/
@@ -29,12 +29,12 @@ Not for: developers, engineers, or anyone wanting to build with APIs. There is n
   - Non-profits and community: https://www.clearedfortakeoff.com.au/for-nonprofits/
   - Hospitality and retail: https://www.clearedfortakeoff.com.au/for-hospitality-retail/
   - Real estate and property: https://www.clearedfortakeoff.com.au/for-property/
-- Kids and Teens: Junior AI Navigators (ages 8 to 11) and Senior AI Pilots (ages 12 to 16), ten weekly lessons each, animated instructor, parent-held accounts, each ending in a showcase project. A$49 per track or A$79 for both, one payment, 12 months' access. https://www.clearedfortakeoff.com.au/kids-and-teens/
+- Kids and Teens: Junior AI Navigators (ages 8 to 11) and Senior AI Pilots (ages 12 to 16), ten weekly lessons each, animated instructor, parent-held accounts, each ending in a showcase project. A$19 per track or A$29 for both, one payment, 12 months' access. https://www.clearedfortakeoff.com.au/kids-and-teens/
 - Consulting and group training: AI readiness assessment, implementation roadmap, tailored training and ongoing advisory, plus programs for libraries, community groups and member organisations. https://www.clearedfortakeoff.com.au/#consulting
 
 ## Key facts
 
-- Price: $49 AUD, one payment, not a subscription. 12 months' access, then a discounted renewal price for returning students. Module 1 free, no payment details to start.
+- Price: $19 AUD, one payment, not a subscription. 12 months' access, then a discounted renewal price for returning students. Module 1 free, no payment details to start.
 - Refunds: covered by the Australian Consumer Law. https://www.clearedfortakeoff.com.au/refunds/
 - Language and audience: Australian English, written for complete beginners.
 - Philosophy: you stay in control ("you are the Captain, the AI tools are your crew"); privacy-first; honesty over hype; nobody is behind.

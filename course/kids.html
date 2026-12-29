@@ -81,11 +81,15 @@
         <div style="text-align:center; padding:3rem; color:var(--text-muted);">Loading your course…</div>
     </div>
 
+    <!-- Certificate of Completion (rendered by certificate.js) -->
+    <section id="certificate" hidden></section>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="kids-library.js"></script>
+<script src="certificate.js"></script>
 <script>
 // ─── Which track? (?track=junior|senior, default junior) ──────────────────────
 const params   = new URLSearchParams(window.location.search);
@@ -114,6 +118,8 @@ async function init() {
     (data || []).forEach(r => { STATE.progress[r.lesson_id] = true; });
 
     render();
+    mountCertificate(document.getElementById('certificate'),
+        trackKey === 'senior' ? 'senior-ai-pilots' : 'junior-ai-navigators');
 }
 
 function render() {

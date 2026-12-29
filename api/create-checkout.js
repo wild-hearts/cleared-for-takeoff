@@ -12,7 +12,7 @@
 //
 // Required Vercel environment variables:
 //   STRIPE_SECRET_KEY            →  From Stripe dashboard → Developers → API Keys
-//   STRIPE_PRICE_ID_SELF_PACED   →  Price ID for the self-paced course ($49) (price_...)
+//   STRIPE_PRICE_ID_SELF_PACED   →  Price ID for the self-paced course ($19) (price_...)
 //   STRIPE_PRICE_ID_KIDS_JUNIOR  →  Price ID for Junior AI Navigators (only if selling kids)
 //   STRIPE_PRICE_ID_KIDS_SENIOR  →  Price ID for Senior AI Pilots
 //   STRIPE_PRICE_ID_KIDS_BOTH    →  Price ID for both kids tracks (optional bundle)

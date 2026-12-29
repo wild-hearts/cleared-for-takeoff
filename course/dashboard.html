@@ -61,6 +61,9 @@
         <div style="text-align:center; padding:3rem; color:var(--text-muted);">Loading your course…</div>
     </div>
 
+    <!-- Certificate of Completion (rendered by certificate.js) -->
+    <section id="certificate" hidden></section>
+
     <!-- Downloads (rendered by JS) -->
     <section class="resources" id="resources" hidden>
         <h2>Your downloads</h2>
@@ -73,6 +76,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="certificate.js"></script>
 <script>
 // ─── Course data (mirrored from video-library.js) ────────────────────────────
 // This is client-side only, no playback IDs are exposed here, just metadata.
@@ -215,6 +219,7 @@ async function init() {
 
     render();
     renderResources();
+    mountCertificate(document.getElementById('certificate'), 'ai-for-grown-ups');
 }
 
 // ─── Downloads ────────────────────────────────────────────────────────────────
