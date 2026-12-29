@@ -4,6 +4,7 @@
 //
 // Returns a short-lived signed JWT that the Mux player uses to stream a video.
 // Free-preview lessons (Modules 1 and 2) work without sign-in.
+// So does Lesson 1 of each C4TO Rating.
 // Paid lessons require the signed-in user to hold an active entitlement.
 //
 // Required Vercel environment variables:
@@ -54,10 +55,15 @@ function signMuxToken(playbackId, keyId, privateKeyPem) {
 // Which entitlement products unlock a given thing. Adult content: any active
 // entitlement that is not a kids track. Kids track: that track, or kids-all.
 // Without this, a kids purchase unlocked the adult course and the reverse.
+// A Rating ('r1'..'r4'): that Rating, or the all-four bundle. The Ratings are
+// sold separately, so the main course does not unlock them and a Rating does
+// not unlock the main course.
+const NOT_ADULT = 'kids-junior,kids-senior,kids-all,rating-r1,rating-r2,rating-r3,rating-r4,ratings-all';
 function entitlementFilter(scope) {
     if (scope === 'junior') return 'product=in.(kids-junior,kids-all)';
     if (scope === 'senior') return 'product=in.(kids-senior,kids-all)';
-    return 'product=not.in.(kids-junior,kids-senior,kids-all)';
+    if (/^r[1-4]$/.test(scope)) return `product=in.(rating-${scope},ratings-all)`;
+    return `product=not.in.(${NOT_ADULT})`;
 }
 
 async function hasEntitlement(req, scope) {
@@ -119,8 +125,10 @@ module.exports = async function handler(req, res) {
 
     // 2. Check access — free preview lessons are open; paid lessons need an entitlement
     const isFreePreview = lessonData.moduleData.free === true;
-    // Kids lessons need that kids track; adult lessons need the adult course.
-    const scope = lessonData.moduleData.kids ? lessonData.moduleData.id : 'adult';
+    // Kids lessons need that kids track; Ratings lessons need that Rating;
+    // adult lessons need the adult course.
+    const md    = lessonData.moduleData;
+    const scope = (md.kids || md.rating) ? md.id : 'adult';
     if (!isFreePreview && !(await hasEntitlement(req, scope))) {
         return res.status(403).json({ error: 'Sign in with your course account to watch this lesson' });
     }
@@ -159,3 +167,5 @@ module.exports = async function handler(req, res) {
         free:       isFreePreview,
     });
 };
+
+module.exports.entitlementFilter = entitlementFilter; // exported for tools/test-ratings.mjs

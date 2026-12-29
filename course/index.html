@@ -109,10 +109,11 @@
 
     // ─── Where to send the user after sign-in ────────────────────────────────
     // Default is the adult dashboard. ?next=kids&track=junior|senior routes a
-    // parent to the kids course instead.
+    // parent to the kids course instead, and ?next=ratings to the C4TO Ratings.
     const _q = new URLSearchParams(window.location.search);
     const NEXT_DEST = _q.get('next') === 'kids'
         ? 'kids.html?track=' + (_q.get('track') === 'senior' ? 'senior' : 'junior')
+        : _q.get('next') === 'ratings' ? 'ratings.html'
         : 'dashboard.html';
 
     // ─── "Start Free Preview" buttons link here with ?preview=1. ─────────────
@@ -124,7 +125,9 @@
 
     // ─── Already signed in (or free preview active)? Go to the destination. ───
     (async function () {
-        if (isPreview()) { window.location.href = 'dashboard.html'; return; }
+        // A buyer arriving from a kids or Ratings checkout must reach the sign-in
+        // form even if this browser used the free preview earlier.
+        if (isPreview() && NEXT_DEST === 'dashboard.html') { window.location.href = 'dashboard.html'; return; }
         if (WANTS_PREVIEW) {
             const s = await currentSession();
             if (s) { window.location.href = NEXT_DEST; return; }

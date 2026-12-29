@@ -37,7 +37,7 @@ const RESOURCES = {
 
 // Same check the video token endpoint uses for adult lessons: resolve the user
 // from their Supabase access token, then look for an active adult-course
-// entitlement (a kids track purchase does not unlock these PDFs).
+// entitlement (a kids track or C4TO Rating purchase does not unlock these PDFs).
 async function hasEntitlement(req) {
     const auth = req.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
@@ -60,7 +60,7 @@ async function hasEntitlement(req) {
         if (!user || !user.id) return false;
 
         const entRes = await fetch(
-            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&product=not.in.(kids-junior,kids-senior,kids-all)&select=id&limit=1`,
+            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&product=not.in.(kids-junior,kids-senior,kids-all,rating-r1,rating-r2,rating-r3,rating-r4,ratings-all)&select=id&limit=1`,
             { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } });
         if (!entRes.ok) return false;
         const rows = await entRes.json();

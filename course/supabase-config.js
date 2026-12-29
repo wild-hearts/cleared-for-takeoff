@@ -24,14 +24,15 @@ async function currentSession() {
 }
 
 // Does the signed-in user hold an active entitlement to the ADULT course?
-// Excludes kids-only entitlements so buying a kids track does not unlock the
-// adult course. Any non-kids active entitlement (e.g. 'self_paced') grants it.
+// Excludes kids-only and C4TO Ratings entitlements so buying a kids track or a
+// Rating does not unlock the adult course. Any other active entitlement
+// (e.g. 'self_paced') grants it.
 async function hasFullAccess() {
     const { data, error } = await sb
         .from('entitlements')
         .select('product')
         .eq('status', 'active')
-        .not('product', 'in', '(kids-junior,kids-senior,kids-all)')
+        .not('product', 'in', '(kids-junior,kids-senior,kids-all,rating-r1,rating-r2,rating-r3,rating-r4,ratings-all)')
         .limit(1);
     if (error) { console.error('entitlement check failed', error); return false; }
     return (data || []).length > 0;
@@ -54,6 +55,25 @@ async function hasKidsTrackAccess(track) {
         .limit(1);
     if (error) { console.error('kids entitlement check failed', error); return false; }
     return (data || []).length > 0;
+}
+
+// Which C4TO Ratings does the signed-in user hold? Returns e.g. { r1: true }.
+// The Stripe webhook sets product to 'rating-r1'..'rating-r4', or 'ratings-all'
+// for the four-Rating bundle. The server makes the same check before it signs
+// a video (api/video-token.js), so this only decides what the page shows.
+async function ratingsOwned() {
+    const owned = {};
+    const { data, error } = await sb
+        .from('entitlements')
+        .select('product')
+        .eq('status', 'active')
+        .in('product', ['rating-r1', 'rating-r2', 'rating-r3', 'rating-r4', 'ratings-all']);
+    if (error) { console.error('ratings entitlement check failed', error); return owned; }
+    for (const row of data || []) {
+        if (row.product === 'ratings-all') { owned.r1 = owned.r2 = owned.r3 = owned.r4 = true; }
+        else owned[row.product.replace('rating-', '')] = true;
+    }
+    return owned;
 }
 
 // Free preview is account-free (Module 1 only).

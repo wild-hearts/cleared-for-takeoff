@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EFEVT0WDZG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-EFEVT0WDZG');
+  </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ratings · Cleared For Takeoff</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="course.css">
+    <style>
+        /* The Ratings, built from the existing course tokens */
+        .rating-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;width:100%}
+        .rating-kicker{font-size:0.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+        .rating-buy{flex:0 0 auto;display:inline-block;width:auto;padding:0.55rem 1.1rem;font-size:0.875rem;text-decoration:none;text-align:center}
+        .rating-owned{flex:0 0 auto;font-size:0.875rem;font-weight:600;color:var(--accent-green,#22C55E)}
+        .lesson-num{flex:0 0 auto;width:2rem;text-align:center;font-weight:700;color:var(--text-muted);font-size:0.85rem}
+        .lesson-item.locked .lesson-num{opacity:.5}
+        .ratings-foot{text-align:center;color:var(--text-muted);font-size:0.9rem;margin:1.5rem 0 3rem}
+        .ratings-foot a{color:var(--accent)}
+    </style>
+<script src="/assets/analytics.js" defer></script>
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<link rel="dns-prefetch" href="https://www.google-analytics.com">
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "source": "document",
+      "where": { "and": [
+        { "href_matches": "/*" },
+        { "not": { "href_matches": "/api/*" } },
+        { "not": { "href_matches": "/course/*" } }
+      ]},
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="course-header">
+    <div class="course-logo">Cleared For <span>Takeoff</span></div>
+    <nav class="header-nav">
+        <a href="/">← Back to site</a>
+        <a href="dashboard.html" id="nav-course" hidden>My course</a>
+        <a href="index.html?next=ratings" id="nav-signin" hidden>Sign in</a>
+        <a href="#" id="nav-signout" onclick="signOut(); return false;" style="color:#F87171;" hidden>Sign out</a>
+    </nav>
+</header>
+
+<div class="page-wrap-wide">
+
+    <div class="dashboard-hero">
+        <h1>Already flying? Add a rating.</h1>
+        <p>Four short courses that each add one advanced skill, in the same plain English. No code, no jargon, no hype. Take one, or take all four.</p>
+        <p id="access-label" style="font-size:0.875rem;color:var(--text-muted);margin-top:0.5rem;"></p>
+    </div>
+
+    <!-- Ratings (rendered by JS) -->
+    <div class="modules-grid" id="ratings-grid">
+        <div style="text-align:center; padding:3rem; color:var(--text-muted);">Loading the Ratings…</div>
+    </div>
+
+    <p class="ratings-foot" id="ratings-foot"></p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="ratings-library.js"></script>
+<script>
+// The first lesson of every Rating is free and needs no account. Everything
+// else needs that Rating (or the all-four bundle). The server checks again
+// before it signs a video, so this page only decides what to show.
+const STATE = { session: null, owned: {}, progress: {} };
+
+function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    for (const k in (attrs || {})) node.setAttribute(k, attrs[k]);
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+async function init() {
+    STATE.session = await currentSession();
+    if (STATE.session) {
+        STATE.owned = await ratingsOwned();
+        const { data } = await sb.from('progress').select('lesson_id').eq('status', 'completed');
+        (data || []).forEach(r => { STATE.progress[r.lesson_id] = true; });
+    }
+    document.getElementById(STATE.session ? 'nav-course'  : 'nav-signin').hidden = false;
+    if (STATE.session) document.getElementById('nav-signout').hidden = false;
+    render();
+}
+
+function render() {
+    const ownedCount = RATINGS.filter(r => STATE.owned[r.id]).length;
+    document.getElementById('access-label').textContent =
+        ownedCount === RATINGS.length ? 'You hold all four Ratings.'
+        : ownedCount > 0 ? 'You hold ' + ownedCount + ' of 4 Ratings. Lesson 1 of the others is a free preview.'
+        : 'Lesson 1 of every Rating is a free preview.';
+
+    const grid = document.getElementById('ratings-grid');
+    grid.innerHTML = '';
+
+    for (const rating of RATINGS) {
+        const owned = !!STATE.owned[rating.id];
+        const card  = el('div', { class: 'module-card open' });
+
+        const header = el('div', { class: 'module-card-header', style: 'cursor:default;' });
+        const top    = el('div', { class: 'rating-top' });
+        const info   = el('div', { class: 'module-info' });
+        info.appendChild(el('div', { class: 'rating-kicker' }, 'Rating ' + rating.number + ' · ' + rating.skill));
+        info.appendChild(el('h3', null, rating.title));
+        info.appendChild(el('p', { class: 'module-subtitle' }, rating.blurb));
+        top.appendChild(info);
+        if (owned) {
+            top.appendChild(el('span', { class: 'rating-owned' }, '✓ Unlocked'));
+        } else {
+            top.appendChild(el('a', {
+                class: 'btn-primary rating-buy',
+                href: '/api/create-checkout?product=' + rating.product,
+                'data-checkout': rating.product,
+            }, 'Unlock ' + rating.title + ' →'));
+        }
+        header.appendChild(top);
+        card.appendChild(header);
+
+        const list = el('div', { class: 'lesson-list', style: 'display:block;' });
+        rating.lessons.forEach((lesson, i) => {
+            const accessible = lesson.free || owned;
+            const done       = !!STATE.progress[lesson.id];
+            const row = el('a', {
+                class: accessible ? 'lesson-item' : 'lesson-item locked',
+                href:  accessible ? ('ratings-watch.html?lesson=' + lesson.id) : '#',
+            });
+            if (!accessible) row.addEventListener('click', e => e.preventDefault());
+            row.appendChild(el('span', { class: 'lesson-num' }, rating.number + '.' + (i + 1)));
+            row.appendChild(el('div', { class: 'lesson-status' + (done ? ' done' : '') }, done ? '✓' : ''));
+            row.appendChild(el('span', { class: 'lesson-title' }, lesson.title));
+            const right = el('span', { class: 'lesson-duration' });
+            if (lesson.free && !owned) right.appendChild(el('span', { class: 'module-badge badge-free' }, 'Free preview'));
+            else if (!accessible)      right.appendChild(el('span', { class: 'module-badge badge-locked' }, '🔒 Locked'));
+            right.appendChild(document.createTextNode(' ' + lesson.duration));
+            row.appendChild(right);
+            list.appendChild(row);
+        });
+        card.appendChild(list);
+        grid.appendChild(card);
+    }
+
+    const foot = document.getElementById('ratings-foot');
+    foot.innerHTML = '';
+    if (!STATE.session) {
+        foot.appendChild(document.createTextNode('Already bought a Rating? '));
+        foot.appendChild(el('a', { href: 'index.html?next=ratings' }, 'Sign in to watch it'));
+        foot.appendChild(document.createTextNode('.'));
+    }
+}
+
+init();
+</script>
+
+</body>
+</html>
