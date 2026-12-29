@@ -73,8 +73,25 @@ function centred(page, text, y, font, size, color, opts) {
     const spacing = o.spacing || 0;
     const width = font.widthOfTextAtSize(text, size) + spacing * Math.max(text.length - 1, 0);
     const x = (page.getWidth() - width) / 2;
-    page.drawText(text, { x, y, size, font, color, characterSpacing: spacing });
+    spaced(page, text, x, y, font, size, color, spacing);
     return { x, width };
+}
+
+// pdf-lib has no letter-spacing option, so spaced text is set one character at
+// a time.
+function spaced(page, text, x, y, font, size, color, spacing) {
+    if (!spacing) { page.drawText(text, { x, y, size, font, color }); return; }
+    let cursor = x;
+    for (const ch of text) {
+        page.drawText(ch, { x: cursor, y, size, font, color });
+        cursor += font.widthOfTextAtSize(ch, size) + spacing;
+    }
+}
+
+// Centre a (possibly letter-spaced) line on a given x instead of on the page.
+function centredAt(page, text, cx, y, font, size, color, spacing) {
+    const width = font.widthOfTextAtSize(text, size) + spacing * Math.max(text.length - 1, 0);
+    spaced(page, text, cx - width / 2, y, font, size, color, spacing);
 }
 
 // A small paper-plane mark, drawn from an SVG path so no image file is needed.
@@ -161,12 +178,12 @@ async function buildCertificatePdf({ course, holderName, completedOn, certificat
     const dateText = formatDate(completedOn);
     page.drawText(dateText, { x: colL - serif.widthOfTextAtSize(dateText, 14) / 2, y: footY + 8, size: 14, font: serif, color: NAVY });
     page.drawLine({ start: { x: colL - 85, y: footY }, end: { x: colL + 85, y: footY }, thickness: 0.8, color: NAVY });
-    page.drawText('DATE COMPLETED', { x: colL - sans.widthOfTextAtSize('DATE COMPLETED', 8) / 2 - 6, y: footY - 14, size: 8, font: sans, color: MUTED, characterSpacing: 1.2 });
+    centredAt(page, 'DATE COMPLETED', colL, footY - 14, sans, 8, MUTED, 1.2);
 
     const sig = 'Naomi Shiels';
     page.drawText(sig, { x: colR - serifItalic.widthOfTextAtSize(sig, 20) / 2, y: footY + 8, size: 20, font: serifItalic, color: NAVY });
     page.drawLine({ start: { x: colR - 85, y: footY }, end: { x: colR + 85, y: footY }, thickness: 0.8, color: NAVY });
-    page.drawText('CLEARED FOR TAKE-OFF', { x: colR - sans.widthOfTextAtSize('CLEARED FOR TAKE-OFF', 8) / 2 - 9, y: footY - 14, size: 8, font: sans, color: MUTED, characterSpacing: 1.2 });
+    centredAt(page, 'CLEARED FOR TAKE-OFF', colR, footY - 14, sans, 8, MUTED, 1.2);
 
     // Seal
     const sx = W / 2, sy = footY + 12;
