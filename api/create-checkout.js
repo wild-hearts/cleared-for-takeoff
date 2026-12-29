@@ -4,6 +4,8 @@
 // GET /api/create-checkout?product=kids-junior  → Junior AI Navigators
 // GET /api/create-checkout?product=kids-senior  → Senior AI Pilots
 // GET /api/create-checkout?product=kids-both     → both kids tracks
+// GET /api/create-checkout?product=rating-r1     → one C4TO Rating (r1..r4)
+// GET /api/create-checkout?product=ratings-all   → all four C4TO Ratings
 //
 // Creates a Stripe Checkout session for the chosen product and redirects the
 // buyer to Stripe's hosted payment page. On success, Stripe redirects back and
@@ -16,6 +18,18 @@
 //   STRIPE_PRICE_ID_KIDS_JUNIOR  →  Price ID for Junior AI Navigators (only if selling kids)
 //   STRIPE_PRICE_ID_KIDS_SENIOR  →  Price ID for Senior AI Pilots
 //   STRIPE_PRICE_ID_KIDS_BOTH    →  Price ID for both kids tracks (optional bundle)
+//   STRIPE_PRICE_ID_RATING_1..4  →  Price IDs for the four C4TO Ratings, one each
+//                                   (1 Flight Planning, 2 Autopilot, 3 Staying Current,
+//                                   4 Pilot in Command). Until one is set, that
+//                                   Rating's button answers "Payment not configured".
+//   STRIPE_PRICE_ID_RATINGS_ALL  →  Price ID for all four Ratings (optional bundle)
+//
+// The Ratings prices were created in Stripe (live) on 29 Dec 2026:
+//   STRIPE_PRICE_ID_RATING_1     price_1UruE6JDoNARRYalrsF2UROH  (A$19, Flight Planning)
+//   STRIPE_PRICE_ID_RATING_2     price_1UruEMJDoNARRYalPuxy6Ua5  (A$19, Autopilot)
+//   STRIPE_PRICE_ID_RATING_3     price_1UruENJDoNARRYalFuqhYCJT  (A$19, Staying Current)
+//   STRIPE_PRICE_ID_RATING_4     price_1UruEOJDoNARRYal1hkPk2na  (A$19, Pilot in Command)
+//   STRIPE_PRICE_ID_RATINGS_ALL  price_1UruEPJDoNARRYaliuZ6yJ8X  (A$49, all four)
 
 // Each saleable product maps to its price env var, the entitlement the webhook
 // should grant, and where Stripe sends the buyer afterwards.
@@ -24,6 +38,13 @@ const PRODUCTS = {
     'kids-junior': { priceEnv: 'STRIPE_PRICE_ID_KIDS_JUNIOR', entitlement: 'kids-junior', success: '/course/?welcome=1&next=kids&track=junior' },
     'kids-senior': { priceEnv: 'STRIPE_PRICE_ID_KIDS_SENIOR', entitlement: 'kids-senior', success: '/course/?welcome=1&next=kids&track=senior' },
     'kids-both':   { priceEnv: 'STRIPE_PRICE_ID_KIDS_BOTH',   entitlement: 'kids-all',    success: '/course/?welcome=1&next=kids&track=junior' },
+    // The C4TO Ratings, sold separately from the main course. A cancelled
+    // checkout goes back to the Ratings page rather than the homepage pricing.
+    'rating-r1':   { priceEnv: 'STRIPE_PRICE_ID_RATING_1',    entitlement: 'rating-r1',   success: '/course/?welcome=1&next=ratings', cancel: '/course/ratings.html' },
+    'rating-r2':   { priceEnv: 'STRIPE_PRICE_ID_RATING_2',    entitlement: 'rating-r2',   success: '/course/?welcome=1&next=ratings', cancel: '/course/ratings.html' },
+    'rating-r3':   { priceEnv: 'STRIPE_PRICE_ID_RATING_3',    entitlement: 'rating-r3',   success: '/course/?welcome=1&next=ratings', cancel: '/course/ratings.html' },
+    'rating-r4':   { priceEnv: 'STRIPE_PRICE_ID_RATING_4',    entitlement: 'rating-r4',   success: '/course/?welcome=1&next=ratings', cancel: '/course/ratings.html' },
+    'ratings-all': { priceEnv: 'STRIPE_PRICE_ID_RATINGS_ALL', entitlement: 'ratings-all', success: '/course/?welcome=1&next=ratings', cancel: '/course/ratings.html' },
 };
 
 module.exports = async function handler(req, res) {
@@ -67,7 +88,7 @@ module.exports = async function handler(req, res) {
             'line_items[0][quantity]':       '1',
             'metadata[entitlement_product]': product.entitlement,
             'success_url':                   `${domain}${product.success}`,
-            'cancel_url':                    `${domain}/#pricing`,
+            'cancel_url':                    `${domain}${product.cancel || '/#pricing'}`,
             'customer_creation':             'always',
             'billing_address_collection':    'auto',
             'payment_method_types[0]':       'card',
@@ -100,3 +121,5 @@ module.exports = async function handler(req, res) {
         return res.status(500).json({ error: 'Server error' });
     }
 };
+
+module.exports.PRODUCTS = PRODUCTS; // exported for tools/test-ratings.mjs

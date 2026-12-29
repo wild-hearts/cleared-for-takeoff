@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EFEVT0WDZG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-EFEVT0WDZG');
+  </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading… · Cleared For Takeoff</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="course.css">
+    <script src="https://cdn.jsdelivr.net/npm/@mux/mux-player" type="module" defer></script>
+<script src="/assets/analytics.js" defer></script>
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<link rel="dns-prefetch" href="https://www.google-analytics.com">
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "source": "document",
+      "where": { "and": [
+        { "href_matches": "/*" },
+        { "not": { "href_matches": "/api/*" } },
+        { "not": { "href_matches": "/course/*" } }
+      ]},
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="course-header">
+    <div class="course-logo">Cleared For <span>Takeoff</span></div>
+    <nav class="header-nav">
+        <a id="back-link" href="ratings.html">← All Ratings</a>
+    </nav>
+</header>
+
+<div class="watch-layout" id="watch-layout" style="display:none;">
+    <div class="watch-main">
+        <div class="player-wrap" id="player-wrap">
+            <div class="player-placeholder" id="player-placeholder">
+                <div class="player-spinner"></div>
+                <p id="player-status">Loading…</p>
+            </div>
+        </div>
+
+        <h1 class="watch-title" id="watch-title"></h1>
+        <div class="watch-meta">
+            <span id="module-label"></span>
+            <span id="duration-label"></span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem;">
+            <button class="btn-primary" id="complete-btn"
+                style="width:auto; padding:0.6rem 1.25rem; font-size:0.875rem;"
+                onclick="toggleComplete()">Mark as complete</button>
+            <span id="complete-status" style="font-size:0.875rem; color:var(--text-muted);"></span>
+        </div>
+
+        <div class="lesson-nav">
+            <button class="btn-nav" id="btn-prev" onclick="navLesson(-1)">
+                <span class="nav-label">← Previous</span>
+                <span class="nav-title" id="prev-title"></span>
+            </button>
+            <button class="btn-nav next" id="btn-next" onclick="navLesson(1)">
+                <span class="nav-label">Next →</span>
+                <span class="nav-title" id="next-title"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="watch-sidebar">
+        <div class="sidebar-module">
+            <div class="sidebar-module-title" id="sidebar-module-title"></div>
+            <div class="sidebar-lesson-list" id="sidebar-lesson-list"></div>
+        </div>
+    </div>
+</div>
+
+<div class="state-box" id="error-state" style="display:none;">
+    <div class="state-icon">⚠️</div>
+    <h2 id="error-title">Something went wrong</h2>
+    <p id="error-msg">Please try again or return to your course.</p>
+    <a id="error-back" href="ratings.html" class="btn-primary" style="display:inline-block; width:auto; padding:0.75rem 2rem; margin-top:1rem;">Back to the Ratings</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="ratings-library.js"></script>
+<script>
+const params   = new URLSearchParams(window.location.search);
+const lessonId = params.get('lesson');
+const FOUND    = findRatingLesson(lessonId);        // { rating, idx, lesson } or null
+const RATING   = FOUND ? FOUND.rating : null;
+const lessonOrder = RATING ? RATING.lessons : [];
+const lessonIdx   = FOUND ? FOUND.idx : -1;
+
+// SESSION is null for a visitor watching a free preview without an account.
+let SESSION = null, ACCESS = false, PROGRESS = {};
+const getProgress = () => PROGRESS;
+
+async function loadProgress() {
+    if (!SESSION) return;
+    const { data } = await sb.from('progress').select('lesson_id').eq('status', 'completed');
+    PROGRESS = {}; (data || []).forEach(r => { PROGRESS[r.lesson_id] = true; });
+}
+async function saveProgress(id, done) {
+    if (!SESSION) return;                           // progress needs an account
+    if (done) PROGRESS[id] = true; else delete PROGRESS[id];
+    if (done) {
+        await sb.from('progress').upsert(
+            { user_id: SESSION.user.id, lesson_id: id, status: 'completed' },
+            { onConflict: 'user_id,lesson_id' });
+    } else {
+        await sb.from('progress').delete().eq('lesson_id', id);
+    }
+}
+
+function showError(title, msg) {
+    document.getElementById('error-title').textContent = title;
+    document.getElementById('error-msg').textContent   = msg;
+    document.getElementById('error-state').style.display = 'block';
+    document.getElementById('watch-layout').style.display = 'none';
+}
+
+(async function bootstrap() {
+    if (!FOUND) {
+        showError('Lesson not found', 'That lesson does not exist in the Ratings.');
+        return;
+    }
+    SESSION = await currentSession();
+    if (SESSION) {
+        ACCESS = !!(await ratingsOwned())[RATING.id];
+        await loadProgress();
+    }
+    init();
+})();
+
+async function init() {
+    const lesson = lessonOrder[lessonIdx];
+    document.title = lesson.title + ' · Cleared For Takeoff';
+
+    if (!lesson.free && !ACCESS) {
+        if (!SESSION) { window.location.href = 'index.html?next=ratings'; return; }
+        showError('Rating not unlocked', 'This lesson is not part of the free preview. Unlock ' + RATING.title + ' to watch all six lessons.');
+        return;
+    }
+
+    document.getElementById('watch-layout').style.display = '';
+    document.getElementById('watch-title').textContent  = lesson.title;
+    document.getElementById('module-label').textContent =
+        'Rating ' + RATING.number + ': ' + RATING.title + ', Lesson ' + RATING.number + '.' + (lessonIdx + 1);
+    document.getElementById('duration-label').textContent = lesson.duration;
+
+    // No account, no saved progress: hide the control rather than show one that does nothing.
+    if (!SESSION) document.getElementById('complete-btn').parentElement.style.display = 'none';
+
+    renderSidebar(lesson);
+
+    const prev = lessonOrder[lessonIdx - 1];
+    const next = lessonOrder[lessonIdx + 1];
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    btnPrev.disabled = !prev;
+    btnNext.disabled = !next || (!next.free && !ACCESS);
+    if (prev) document.getElementById('prev-title').textContent = prev.title;
+    if (next) document.getElementById('next-title').textContent =
+        (!next.free && !ACCESS) ? 'Unlock ' + RATING.title + ' to continue' : next.title;
+
+    updateCompleteButton(lesson.id);
+    await loadVideo(lesson);
+}
+
+async function loadVideo(lesson) {
+    const url = '/api/video-token?lesson=' + encodeURIComponent(lesson.id);
+    const headers = SESSION ? { Authorization: 'Bearer ' + SESSION.access_token } : {};
+    try {
+        const res  = await fetch(url, { headers });
+        const data = await res.json();
+        if (res.status === 503) { showPlayerMessage('🎬', 'Coming soon', 'This lesson is being prepared. Check back shortly.'); return; }
+        if (res.status === 403) { showPlayerMessage('🔒', 'Rating not unlocked', data.error || 'Unlock this Rating to watch this lesson.'); return; }
+        if (!res.ok)           { showPlayerMessage('⚠️', 'Could not load video', 'Something went wrong on our side. Please refresh the page in a moment.'); return; }
+        mountPlayer(data.playbackId, data.token, lesson.title);
+    } catch (err) {
+        showPlayerMessage('⚠️', 'Could not load video', 'Please check your connection and refresh the page.');
+    }
+}
+
+function mountPlayer(playbackId, token, title) {
+    const wrap = document.getElementById('player-wrap');
+    wrap.innerHTML = '';
+    const player = document.createElement('mux-player');
+    player.setAttribute('playback-id', playbackId);
+    if (token) player.setAttribute('playback-token', token);
+    player.setAttribute('stream-type', 'on-demand');
+    player.setAttribute('metadata-video-title', title);
+    player.style.width = '100%'; player.style.height = '100%'; player.style.display = 'block';
+    player.addEventListener('ended', async () => { await saveProgress(lessonId, true); updateCompleteButton(lessonId); });
+    wrap.appendChild(player);
+}
+
+function showPlayerMessage(icon, title, msg) {
+    const box = document.getElementById('player-placeholder');
+    box.innerHTML = '';
+    const i = document.createElement('div');    i.style.cssText = 'font-size:2rem; margin-bottom:0.5rem;'; i.textContent = icon;
+    const t = document.createElement('strong'); t.style.color = 'var(--text-white)'; t.textContent = title;
+    const p = document.createElement('p');      p.style.cssText = 'font-size:0.875rem; max-width:280px; text-align:center;'; p.textContent = msg;
+    box.append(i, t, p);
+}
+
+function renderSidebar(current) {
+    document.getElementById('sidebar-module-title').textContent = 'Rating ' + RATING.number + ': ' + RATING.title;
+    const list = document.getElementById('sidebar-lesson-list');
+    list.innerHTML = '';
+    RATING.lessons.forEach((l, i) => {
+        const isCurrent = l.id === current.id;
+        const isDone    = !!PROGRESS[l.id];
+        const locked    = !l.free && !ACCESS;
+        const a = document.createElement('a');
+        a.className = 'sidebar-lesson' + (isCurrent ? ' active' : '') + (locked ? ' locked' : '');
+        a.href = locked ? '#' : ('ratings-watch.html?lesson=' + l.id);
+        if (locked) a.addEventListener('click', e => e.preventDefault());
+        const dot = document.createElement('div');
+        dot.className = 'sidebar-dot ' + (isDone ? 'done' : isCurrent ? 'active' : '');
+        dot.textContent = isDone ? '✓' : (locked ? '🔒' : '');
+        const title = document.createElement('span');
+        title.className = 'sidebar-lesson-title';
+        title.textContent = RATING.number + '.' + (i + 1) + ' ' + l.title;
+        a.append(dot, title);
+        list.appendChild(a);
+    });
+    if (!ACCESS) {
+        const buy = document.createElement('a');
+        buy.className = 'btn-primary';
+        buy.href = '/api/create-checkout?product=' + RATING.product;
+        buy.setAttribute('data-checkout', RATING.product);
+        buy.style.cssText = 'display:block; text-align:center; text-decoration:none; margin-top:1rem; padding:0.6rem 1rem; font-size:0.875rem;';
+        buy.textContent = 'Unlock ' + RATING.title + ' →';
+        list.appendChild(buy);
+    }
+}
+
+async function toggleComplete() {
+    const done = !!PROGRESS[lessonId];
+    await saveProgress(lessonId, !done);
+    updateCompleteButton(lessonId);
+    renderSidebar(lessonOrder[lessonIdx]);
+}
+function updateCompleteButton(id) {
+    const done = !!getProgress()[id];
+    const btn  = document.getElementById('complete-btn');
+    const stat = document.getElementById('complete-status');
+    btn.textContent = done ? 'Mark as incomplete' : 'Mark as complete';
+    btn.style.background = done ? 'rgba(34,197,94,0.2)' : '';
+    btn.style.color = done ? 'var(--accent-green)' : '';
+    btn.style.borderColor = done ? 'var(--accent-green)' : '';
+    stat.textContent = done ? '✓ Completed' : '';
+}
+function navLesson(dir) {
+    const target = lessonOrder[lessonIdx + dir];
+    if (target) window.location.href = 'ratings-watch.html?lesson=' + target.id;
+}
+</script>
+
+</body>
+</html>

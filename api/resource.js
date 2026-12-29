@@ -33,12 +33,24 @@ const RESOURCES = {
     'm6-workbook':   { file: 'm6-workbook.pdf',   name: 'Module 6 workbook, Final Approach.pdf',            free: false },
     'tool-hangar':   { file: 'tool-hangar.pdf',   name: 'The Tool Hangar, a guide to the wider AI fleet.pdf', free: false },
     'first-flights': { file: 'first-flights.pdf', name: 'The Tool Hangar, First Flights.pdf',               free: false },
+    // The C4TO Ratings: one cheat sheet per Rating, unlocked by that Rating (or the
+    // all-four bundle), never by the main course. Built by tools/build-rating-cheatsheets.py.
+    'r1-cheatsheet': { file: 'r1-cheatsheet.pdf', name: 'Rating 1 cheat sheet, Flight Planning.pdf',        free: false, rating: 'r1' },
+    'r2-cheatsheet': { file: 'r2-cheatsheet.pdf', name: 'Rating 2 cheat sheet, Autopilot.pdf',              free: false, rating: 'r2' },
+    'r3-cheatsheet': { file: 'r3-cheatsheet.pdf', name: 'Rating 3 cheat sheet, Staying Current.pdf',        free: false, rating: 'r3' },
+    'r4-cheatsheet': { file: 'r4-cheatsheet.pdf', name: 'Rating 4 cheat sheet, Pilot in Command.pdf',       free: false, rating: 'r4' },
 };
 
 // Same check the video token endpoint uses for adult lessons: resolve the user
 // from their Supabase access token, then look for an active adult-course
-// entitlement (a kids track purchase does not unlock these PDFs).
-async function hasEntitlement(req) {
+// entitlement (a kids track or C4TO Rating purchase does not unlock these PDFs).
+// A Rating's cheat sheet is the other way round: it needs that Rating or the
+// all-four bundle, and the main course does not unlock it.
+const { entitlementFilter } = require('./video-token.js');
+
+async function hasEntitlement(req, rating) {
+    // Same rule as the videos, including the 30-day window on a Rating.
+    const filter = entitlementFilter(/^r[1-4]$/.test(rating || '') ? rating : 'adult');
     const auth = req.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
     if (!token) return false;
@@ -60,7 +72,7 @@ async function hasEntitlement(req) {
         if (!user || !user.id) return false;
 
         const entRes = await fetch(
-            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&product=not.in.(kids-junior,kids-senior,kids-all)&select=id&limit=1`,
+            `${SB_URL}/rest/v1/entitlements?user_id=eq.${user.id}&status=eq.active&${filter}&select=id&limit=1`,
             { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` } });
         if (!entRes.ok) return false;
         const rows = await entRes.json();
@@ -80,12 +92,17 @@ module.exports = async function handler(req, res) {
     if (req.method === 'OPTIONS') return res.status(200).end();
     if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
-    // ?list=1 returns the catalogue so the dashboard can render the download list
+    // ?list=1 returns the main course catalogue so the dashboard can render the
+    // download list. ?list=ratings returns the Ratings cheat sheets instead, so
+    // they never appear among the main course downloads.
     if (req.query.list) {
+        const wantRatings = req.query.list === 'ratings';
         return res.status(200).json({
-            resources: Object.entries(RESOURCES).map(([key, r]) => ({
-                key, name: r.name, free: r.free,
-            })),
+            resources: Object.entries(RESOURCES)
+                .filter(([, r]) => !!r.rating === wantRatings)
+                .map(([key, r]) => (r.rating
+                    ? { key, name: r.name, free: r.free, rating: r.rating }
+                    : { key, name: r.name, free: r.free })),
         });
     }
 
@@ -95,8 +112,10 @@ module.exports = async function handler(req, res) {
     const resource = RESOURCES[key];
     if (!resource) return res.status(404).json({ error: 'Resource not found' });
 
-    if (!resource.free && !(await hasEntitlement(req))) {
-        return res.status(403).json({ error: 'Sign in with your course account to download this' });
+    if (!resource.free && !(await hasEntitlement(req, resource.rating))) {
+        return res.status(403).json({ error: resource.rating
+            ? 'Unlock this Rating to download its cheat sheet'
+            : 'Sign in with your course account to download this' });
     }
 
     // Resolve inside _files only, so a crafted key can never walk the filesystem
