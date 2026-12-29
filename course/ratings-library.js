@@ -67,6 +67,11 @@ const RATINGS = [
 //   'rating-r1'..'rating-r4' -> that Rating, 'ratings-all' -> all four.
 const RATINGS_BUNDLE_PRODUCT = 'ratings-all';
 
+// Prices in whole Australian dollars. These MUST match partials/prices.json
+// (tools/test-ratings.mjs fails if they do not) and the prices set in Stripe.
+const RATING_PRICE         = 19;
+const RATINGS_BUNDLE_PRICE = 49;
+
 function findRatingLesson(lessonId) {
     for (const rating of RATINGS) {
         const idx = rating.lessons.findIndex(l => l.id === lessonId);
@@ -75,4 +80,4 @@ function findRatingLesson(lessonId) {
     return null;
 }
 
-if (typeof module !== 'undefined') module.exports = { RATINGS };
+if (typeof module !== 'undefined') module.exports = { RATINGS, RATING_PRICE, RATINGS_BUNDLE_PRICE };

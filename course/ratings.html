@@ -23,6 +23,15 @@
         .rating-owned{flex:0 0 auto;font-size:0.875rem;font-weight:600;color:var(--accent-green,#22C55E)}
         .lesson-num{flex:0 0 auto;width:2rem;text-align:center;font-weight:700;color:var(--text-muted);font-size:0.85rem}
         .lesson-item.locked .lesson-num{opacity:.5}
+        .rating-sheet{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;margin:0;
+            padding:0.85rem 1.25rem;background:none;border:0;border-top:1px solid var(--border, rgba(255,255,255,.1));
+            color:inherit;font:inherit;font-size:0.9rem;text-align:left;cursor:pointer}
+        .rating-sheet:hover:not(:disabled){background:rgba(255,255,255,.04)}
+        .rating-sheet:disabled{cursor:not-allowed;color:var(--text-muted)}
+        .rating-sheet .tag{flex:0 0 auto;font-size:0.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+        .rating-sheet:disabled .tag{color:var(--text-muted)}
+        .bundle-card .module-card-header{cursor:default}
+        .sheet-msg{text-align:center;color:var(--text-muted);font-size:0.875rem;min-height:1.2em;margin:1rem 0 0}
         .ratings-foot{text-align:center;color:var(--text-muted);font-size:0.9rem;margin:1.5rem 0 3rem}
         .ratings-foot a{color:var(--accent)}
     </style>
@@ -70,6 +79,7 @@
         <div style="text-align:center; padding:3rem; color:var(--text-muted);">Loading the Ratings…</div>
     </div>
 
+    <p class="sheet-msg" id="sheet-msg" role="status"></p>
     <p class="ratings-foot" id="ratings-foot"></p>
 
 </div>
@@ -130,7 +140,7 @@ function render() {
                 class: 'btn-primary rating-buy',
                 href: '/api/create-checkout?product=' + rating.product,
                 'data-checkout': rating.product,
-            }, 'Unlock ' + rating.title + ' →'));
+            }, 'Unlock ' + rating.title + ', $' + RATING_PRICE + ' →'));
         }
         header.appendChild(top);
         card.appendChild(header);
@@ -155,6 +165,38 @@ function render() {
             list.appendChild(row);
         });
         card.appendChild(list);
+
+        // The one-page cheat sheet. Served by /api/resource behind the same gate
+        // as the videos, so it needs the access token rather than a plain link.
+        const sheet = el('button', { class: 'rating-sheet', type: 'button', 'data-key': rating.id + '-cheatsheet' });
+        sheet.appendChild(el('span', null, 'One-page cheat sheet: ' + rating.title));
+        sheet.appendChild(el('span', { class: 'tag' }, owned ? 'PDF' : 'Unlock to download'));
+        if (owned) sheet.addEventListener('click', () => downloadSheet(sheet));
+        else sheet.disabled = true;
+        card.appendChild(sheet);
+
+        grid.appendChild(card);
+    }
+
+    // All four at once. Only offered to someone who holds none, so nobody pays
+    // twice for a Rating they already have.
+    if (ownedCount === 0) {
+        const card   = el('div', { class: 'module-card open bundle-card' });
+        const header = el('div', { class: 'module-card-header' });
+        const top    = el('div', { class: 'rating-top' });
+        const info   = el('div', { class: 'module-info' });
+        info.appendChild(el('div', { class: 'rating-kicker' }, 'All four Ratings'));
+        info.appendChild(el('h3', null, 'Take all four for $' + RATINGS_BUNDLE_PRICE));
+        info.appendChild(el('p', { class: 'module-subtitle' },
+            'Every lesson and all four cheat sheets, in one payment. One Rating on its own is $' + RATING_PRICE + '. Prices in Australian dollars.'));
+        top.appendChild(info);
+        top.appendChild(el('a', {
+            class: 'btn-primary rating-buy',
+            href: '/api/create-checkout?product=' + RATINGS_BUNDLE_PRODUCT,
+            'data-checkout': RATINGS_BUNDLE_PRODUCT,
+        }, 'Unlock all four, $' + RATINGS_BUNDLE_PRICE + ' →'));
+        header.appendChild(top);
+        card.appendChild(header);
         grid.appendChild(card);
     }
 
@@ -164,6 +206,29 @@ function render() {
         foot.appendChild(document.createTextNode('Already bought a Rating? '));
         foot.appendChild(el('a', { href: 'index.html?next=ratings' }, 'Sign in to watch it'));
         foot.appendChild(document.createTextNode('.'));
+    }
+}
+
+async function downloadSheet(btn) {
+    const msg = document.getElementById('sheet-msg');
+    const tag = btn.querySelector('.tag');
+    const key = btn.getAttribute('data-key');
+    btn.disabled = true; tag.textContent = 'Preparing…'; msg.textContent = '';
+    try {
+        const res = await fetch('/api/resource?file=' + encodeURIComponent(key),
+            { headers: { Authorization: 'Bearer ' + STATE.session.access_token } });
+        if (!res.ok) throw new Error(res.status === 403 ? 'That cheat sheet comes with its Rating.' : 'Could not fetch that file.');
+        const blob = await res.blob();
+        const m    = (res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/);
+        const url  = URL.createObjectURL(blob);
+        const a    = el('a', { href: url, download: m ? m[1] : 'cheat-sheet.pdf' });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        if (window.gtag) gtag('event', 'resource_download', { resource: key });
+    } catch (err) {
+        msg.textContent = err.message + ' Email info@wildheartspublishing.com.au and I will send it over.';
+    } finally {
+        btn.disabled = false; tag.textContent = 'PDF';
     }
 }
 

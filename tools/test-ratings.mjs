@@ -7,7 +7,8 @@ import { generateKeyPairSync } from 'node:crypto';
 const require = createRequire(import.meta.url);
 
 const { RATINGS: SERVER, LESSON_MAP } = require('../api/video-library.js');
-const { RATINGS: CLIENT }             = require('../course/ratings-library.js');
+const { RATINGS: CLIENT, RATING_PRICE, RATINGS_BUNDLE_PRICE } = require('../course/ratings-library.js');
+const resourceHandler                 = require('../api/resource.js');
 const tokenHandler                    = require('../api/video-token.js');
 const checkoutHandler                 = require('../api/create-checkout.js');
 
@@ -99,6 +100,50 @@ await can('a kids track does not unlock a rating',       'r1-l02', ['kids-all'],
 await can('main course buyer still watches the main course', 'm02-l01', ['self_paced'], true, 200);
 await can('kids buyer still watches their track',        'jr-w02', ['kids-junior'], true, 200);
 await can('unknown lesson',                              'r5-l01', ['ratings-all'], true, 404);
+
+// ── 2b. Cheat sheets ─────────────────────────────────────────────────────────
+function mkFileRes() {
+  const r = mkRes();
+  r.headers = {};
+  r.setHeader = (k, v) => { r.headers[k] = v; };
+  r.send = (b) => { r.body = b; return r; };
+  return r;
+}
+async function sheet(file, products, signedIn = true) {
+  held = products;
+  const res = mkFileRes();
+  await resourceHandler({ method: 'GET', query: { file }, headers: signedIn ? { authorization: 'Bearer t' } : {} }, res);
+  return res;
+}
+const canGet = async (name, file, products, signedIn, expected) => {
+  const res = await sheet(file, products, signedIn);
+  ok(name, res.code === expected, `got ${res.code}`);
+  if (expected === 200) ok(`${name}: is a PDF`, Buffer.isBuffer(res.body) && res.body.subarray(0, 5).toString() === '%PDF-'
+     && res.headers['Content-Type'] === 'application/pdf');
+};
+for (const r of ['r1', 'r2', 'r3', 'r4'])
+  await canGet(`${r} cheat sheet, owns that rating`, `${r}-cheatsheet`, [`rating-${r}`], true, 200);
+await canGet('cheat sheet, owns the bundle',                   'r4-cheatsheet', ['ratings-all'], true, 200);
+await canGet('cheat sheet, no account',                        'r1-cheatsheet', [], false, 403);
+await canGet('cheat sheet, owns a different rating',           'r2-cheatsheet', ['rating-r1'], true, 403);
+await canGet('cheat sheet, main course does not unlock it',    'r1-cheatsheet', ['self_paced'], true, 403);
+await canGet('a rating does not unlock main course downloads', 'm2-cheatsheet', ['ratings-all'], true, 403);
+await canGet('main course buyer still gets their downloads',   'm2-cheatsheet', ['self_paced'], true, 200);
+await canGet('free module 1 sheet is still open',              'm1-cheatsheet', [], false, 200);
+
+let listRes = mkFileRes();
+await resourceHandler({ method: 'GET', query: { list: '1' }, headers: {} }, listRes);
+ok('dashboard download list is unchanged: no rating sheets', listRes.body.resources.length === 14
+   && !listRes.body.resources.some(r => /^r\d-/.test(r.key)));
+listRes = mkFileRes();
+await resourceHandler({ method: 'GET', query: { list: 'ratings' }, headers: {} }, listRes);
+ok('ratings list has the four sheets', listRes.body.resources.map(r => r.key).join() === 'r1-cheatsheet,r2-cheatsheet,r3-cheatsheet,r4-cheatsheet');
+
+// ── 2c. Prices on the student page match the one prices file ─────────────────
+const fsMod  = await import('node:fs');
+const prices = JSON.parse(fsMod.readFileSync(new URL('../partials/prices.json', import.meta.url), 'utf8')).ratings;
+ok('single rating price matches partials/prices.json', Number(prices.single) === RATING_PRICE, `${prices.single} vs ${RATING_PRICE}`);
+ok('bundle price matches partials/prices.json', Number(prices.all_four) === RATINGS_BUNDLE_PRICE, `${prices.all_four} vs ${RATINGS_BUNDLE_PRICE}`);
 
 // ── 3. Checkout ──────────────────────────────────────────────────────────────
 let stripeBody = null;
