@@ -1,4 +1,12 @@
-// Certificate of Completion, drawn as a one-page A4 landscape PDF.
+// Certificate of Completion, made as a one-page A4 landscape PDF.
+//
+// THE DESIGN LIVES IN CANVA: "Cleared For Take-Off Certificate of Completion".
+// api/_certificate/certificate-template.pdf is that design exported as a PDF
+// (Share, Download, PDF Standard). This file lays the template down, blanks
+// the five places that change (name, course, date, number) and sets the real
+// details there in the same fonts. To restyle the certificate, edit it in
+// Canva, export it again over that file, and check a sample: if anything
+// moved, update the positions in LAYOUT below.
 //
 // Shared by /api/certificate. The academy app carries a copy of this file at
 // lib/certificate/pdf.js: change the two together.
@@ -12,7 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { PDFDocument, StandardFonts, rgb, degrees } = require('pdf-lib');
+const { PDFDocument, rgb } = require('pdf-lib');
 const fontkit = require('@pdf-lib/fontkit');
 
 const COURSES = {
@@ -36,14 +44,9 @@ const COURSES = {
     },
 };
 
-const VERIFY_HOST = 'www.clearedfortakeoff.com.au/certificate';
-
 const NAVY  = rgb(0x12 / 255, 0x28 / 255, 0x3f / 255);
 const AMBER = rgb(0xc8 / 255, 0x86 / 255, 0x2b / 255);
-const GOLD  = rgb(0xd4 / 255, 0xa0 / 255, 0x17 / 255);
 const CREAM = rgb(1, 0xf9 / 255, 0xed / 255);
-const INK   = rgb(0.23, 0.27, 0.33);
-const MUTED = rgb(0.42, 0.45, 0.5);
 
 // Tidy a name typed by a learner: trim, collapse runs of spaces, drop control
 // characters. Returns '' when nothing printable is left.
@@ -64,41 +67,29 @@ function formatDate(isoDate) {
     return `${d} ${months[m - 1]} ${y}`;
 }
 
-function canEncode(font, text) {
-    try { font.encodeText(text); return true; } catch (e) { return false; }
-}
+const ASSETS = path.join(__dirname, '..', '_certificate');
+const asset = (file) => fs.readFileSync(path.join(ASSETS, file));
 
-function centred(page, text, y, font, size, color, opts) {
-    const o = opts || {};
-    const spacing = o.spacing || 0;
-    const width = font.widthOfTextAtSize(text, size) + spacing * Math.max(text.length - 1, 0);
-    const x = (page.getWidth() - width) / 2;
-    spaced(page, text, x, y, font, size, color, spacing);
-    return { x, width };
-}
+// Everything here is in the Canva design's own pixels: the page is 1123 wide
+// and 794 tall, measured from the top left. `base` is the text baseline.
+const DESIGN_W = 1123;
+const LAYOUT = {
+    centre: 561,
+    name:    { base: 276.5, size: 62, maxWidth: 740, cover: [150, 210, 800, 90] },
+    rule:    { top: 292, min: 300, max: 780, pad: 48, weight: 2 },
+    title:   { base: 378.5, size: 46, maxWidth: 780, cover: [150, 328, 822, 94] },
+    detail:  { base: 411, size: 15 },
+    award:   { base: 438, size: 17 },
+    date:    { centre: 280, base: 563.5, size: 24, cover: [126, 532, 308, 48] },
+    number:  { base: 662.5, size: 13, spacing: 1.04, cover: [150, 645, 822, 25] },
+};
 
-// pdf-lib has no letter-spacing option, so spaced text is set one character at
-// a time.
-function spaced(page, text, x, y, font, size, color, spacing) {
-    if (!spacing) { page.drawText(text, { x, y, size, font, color }); return; }
-    let cursor = x;
+function hasGlyphs(font, text) {
+    const set = font.getCharacterSet();
     for (const ch of text) {
-        page.drawText(ch, { x: cursor, y, size, font, color });
-        cursor += font.widthOfTextAtSize(ch, size) + spacing;
+        if (!set.includes(ch.codePointAt(0))) return false;
     }
-}
-
-// Centre a (possibly letter-spaced) line on a given x instead of on the page.
-function centredAt(page, text, cx, y, font, size, color, spacing) {
-    const width = font.widthOfTextAtSize(text, size) + spacing * Math.max(text.length - 1, 0);
-    spaced(page, text, cx - width / 2, y, font, size, color, spacing);
-}
-
-// A small paper-plane mark, drawn from an SVG path so no image file is needed.
-function plane(page, cx, cy, scale, color, rotate) {
-    page.drawSvgPath('M 0 -14 L 11 12 L 0 6 L -11 12 Z', {
-        x: cx, y: cy, scale, color, rotate: degrees(rotate || 0),
-    });
+    return true;
 }
 
 async function buildCertificatePdf({ course, holderName, completedOn, certificateNo }) {
@@ -115,86 +106,101 @@ async function buildCertificatePdf({ course, holderName, completedOn, certificat
     pdf.setSubject(`Certificate ${certificateNo}`);
     pdf.setCreator('Cleared For Take-Off');
 
-    const serifBold   = await pdf.embedFont(StandardFonts.TimesRomanBold);
-    const serifItalic = await pdf.embedFont(StandardFonts.TimesRomanItalic);
-    const serif       = await pdf.embedFont(StandardFonts.TimesRoman);
-    const sans        = await pdf.embedFont(StandardFonts.Helvetica);
-    const sansBold    = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const embed = (file, subset) => pdf.embedFont(asset(file), { subset });
+    const serifBold   = await embed('PlayfairDisplay-Bold.ttf', true);
+    const serif       = await embed('PlayfairDisplay-Regular.ttf', true);
+    const serifItalic = await embed('PlayfairDisplay-Italic.ttf', true);
+    // Inter goes in whole: pdf-lib's subsetter drops letters from it.
+    const sans        = await embed('Inter-Regular.ttf', false);
+    const sansBold    = await embed('Inter-Bold.ttf', false);
 
-    // The built-in fonts only cover Western European letters. A name outside
-    // that range (Polish, Vietnamese, Greek, Cyrillic and so on) is set in an
-    // embedded font with wider coverage instead of being mangled.
+    // Playfair covers Western and Central European, Vietnamese and Cyrillic
+    // names. Anything it cannot spell (Greek, for one) falls back to a plainer
+    // serif with wider coverage instead of being mangled. A name neither can
+    // spell is refused, so the learner is told instead of sent a broken page.
     let nameFont = serifBold;
-    if (!canEncode(serifBold, name)) {
-        const bytes = fs.readFileSync(path.join(__dirname, '..', '_fonts', 'DejaVuSerif-Bold.ttf'));
-        const wide = await pdf.embedFont(bytes, { subset: true });
-        const supported = wide.getCharacterSet();
-        for (const ch of name) {
-            if (!supported.includes(ch.codePointAt(0))) throw new Error('NAME_UNSUPPORTED');
-        }
+    if (!hasGlyphs(serifBold, name)) {
+        const wide = await embed('DejaVuSerif-Bold.ttf', true);
+        if (!hasGlyphs(wide, name)) throw new Error('NAME_UNSUPPORTED');
         nameFont = wide;
     }
 
     const page = pdf.addPage([841.89, 595.28]);   // A4 landscape, in points
     const W = page.getWidth();
     const H = page.getHeight();
+    const k = W / DESIGN_W;                        // design pixels to points
 
-    // Paper and frame
-    page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: NAVY });
-    page.drawRectangle({ x: 16, y: 16, width: W - 32, height: H - 32, color: CREAM });
-    page.drawRectangle({ x: 28, y: 28, width: W - 56, height: H - 56, borderColor: GOLD, borderWidth: 2.2 });
-    page.drawRectangle({ x: 34, y: 34, width: W - 68, height: H - 68, borderColor: NAVY, borderWidth: 0.6 });
+    // Canva's export does not start its page at 0,0, and pdf-lib's default
+    // ignores that and sets the design about 3 mm too high. Pass the page's own
+    // box so the design lands exactly on the page.
+    const source = await PDFDocument.load(asset('certificate-template.pdf'));
+    const sourcePage = source.getPage(0);
+    const box = sourcePage.getMediaBox();
+    const template = await pdf.embedPage(sourcePage, {
+        left: box.x, bottom: box.y, right: box.x + box.width, top: box.y + box.height,
+    });
+    page.drawPage(template, { x: 0, y: 0, width: W, height: H });
 
-    // Corner planes, each pointing outward
-    plane(page, 58, H - 58, 0.9, GOLD, 45);
-    plane(page, W - 58, H - 58, 0.9, GOLD, -45);
-    plane(page, 58, 58, 0.9, GOLD, 135);
-    plane(page, W - 58, 58, 0.9, GOLD, -135);
+    // Blank a patch of the cream panel: [left, top, width, height].
+    const cover = ([left, top, width, height]) => page.drawRectangle({
+        x: left * k, y: H - (top + height) * k, width: width * k, height: height * k, color: CREAM,
+    });
 
-    // Masthead
-    centred(page, 'CLEARED FOR TAKE-OFF', H - 92, sansBold, 12, NAVY, { spacing: 4.5 });
-    page.drawLine({ start: { x: W / 2 - 46, y: H - 104 }, end: { x: W / 2 + 46, y: H - 104 }, thickness: 1.4, color: GOLD });
+    // Set one centred line. Returns the width it took, in design pixels.
+    const put = (text, centre, base, font, size, color, spacing) => {
+        const pt = size * k;
+        const gap = (spacing || 0) * k;
+        const chars = Array.from(text);
+        const width = font.widthOfTextAtSize(text, pt) + gap * Math.max(chars.length - 1, 0);
+        let x = centre * k - width / 2;
+        const y = H - base * k;
+        if (!gap) {
+            page.drawText(text, { x, y, size: pt, font, color });
+        } else {
+            // pdf-lib has no letter-spacing option, so spaced text goes one
+            // character at a time.
+            for (const ch of chars) {
+                page.drawText(ch, { x, y, size: pt, font, color });
+                x += font.widthOfTextAtSize(ch, pt) + gap;
+            }
+        }
+        return width / k;
+    };
 
-    centred(page, 'Certificate of Completion', H - 160, serifBold, 44, NAVY);
-    centred(page, 'This certifies that', H - 200, serifItalic, 16, INK);
+    // Largest size, up to `size`, at which the text fits in `maxWidth`.
+    const fit = (text, font, size, maxWidth) => {
+        const width = font.widthOfTextAtSize(text, size * k) / k;
+        return width > maxWidth ? size * maxWidth / width : size;
+    };
 
-    // The name, shrunk to fit if it is long
-    let nameSize = 40;
-    while (nameSize > 20 && nameFont.widthOfTextAtSize(name, nameSize) > W - 200) nameSize -= 1;
-    centred(page, name, H - 254, nameFont, nameSize, AMBER);
-    page.drawLine({ start: { x: 170, y: H - 270 }, end: { x: W - 170, y: H - 270 }, thickness: 0.8, color: GOLD });
+    const L = LAYOUT;
 
-    centred(page, 'has completed every lesson of', H - 300, serifItalic, 16, INK);
-    centred(page, info.title, H - 338, serifBold, 28, NAVY);
-    centred(page, info.detail, H - 362, sans, 11.5, INK);
+    // Name, with a gold rule that grows with it
+    cover(L.name.cover);
+    const nameSize = fit(name, nameFont, L.name.size, L.name.maxWidth);
+    const nameWidth = put(name, L.centre, L.name.base, nameFont, nameSize, AMBER);
+    const ruleWidth = Math.min(Math.max(nameWidth + L.rule.pad, L.rule.min), L.rule.max);
+    page.drawLine({
+        start: { x: (L.centre - ruleWidth / 2) * k, y: H - L.rule.top * k },
+        end:   { x: (L.centre + ruleWidth / 2) * k, y: H - L.rule.top * k },
+        thickness: L.rule.weight * k, color: AMBER,
+    });
+
+    // Course
+    cover(L.title.cover);
+    put(info.title, L.centre, L.title.base, serifBold, fit(info.title, serifBold, L.title.size, L.title.maxWidth), NAVY);
+    put(info.detail, L.centre, L.detail.base, sans, L.detail.size, NAVY);
     if (info.award) {
-        centred(page, `and has earned the ${info.award}`, H - 384, serifItalic, 14, AMBER);
+        put(`and has earned the ${info.award}`, L.centre, L.award.base, serifItalic, L.award.size, AMBER);
     }
 
-    // Foot: date on the left, seal in the middle, signature on the right
-    const footY = 122;
-    const colL = 190, colR = W - 190;
+    // Date completed
+    cover(L.date.cover);
+    put(formatDate(completedOn), L.date.centre, L.date.base, serif, L.date.size, NAVY);
 
-    const dateText = formatDate(completedOn);
-    page.drawText(dateText, { x: colL - serif.widthOfTextAtSize(dateText, 14) / 2, y: footY + 8, size: 14, font: serif, color: NAVY });
-    page.drawLine({ start: { x: colL - 85, y: footY }, end: { x: colL + 85, y: footY }, thickness: 0.8, color: NAVY });
-    centredAt(page, 'DATE COMPLETED', colL, footY - 14, sans, 8, MUTED, 1.2);
-
-    const sig = 'Naomi Shiels';
-    page.drawText(sig, { x: colR - serifItalic.widthOfTextAtSize(sig, 20) / 2, y: footY + 8, size: 20, font: serifItalic, color: NAVY });
-    page.drawLine({ start: { x: colR - 85, y: footY }, end: { x: colR + 85, y: footY }, thickness: 0.8, color: NAVY });
-    centredAt(page, 'CLEARED FOR TAKE-OFF', colR, footY - 14, sans, 8, MUTED, 1.2);
-
-    // Seal
-    const sx = W / 2, sy = footY + 12;
-    page.drawCircle({ x: sx, y: sy, size: 34, color: NAVY });
-    page.drawCircle({ x: sx, y: sy, size: 30, borderColor: GOLD, borderWidth: 1.2 });
-    plane(page, sx, sy - 1, 1.25, GOLD, 0);
-
-    // Certificate number, how to check it, and the plain statement of what this is
-    centred(page, `Certificate number ${certificateNo}`, 74, sansBold, 9.5, NAVY, { spacing: 0.6 });
-    centred(page, `Check this certificate at ${VERIFY_HOST}`, 61, sans, 8.5, INK);
-    centred(page, 'This certificate records completion of a short online course. It is not an accredited qualification.', 47, sans, 7.5, MUTED);
+    // Certificate number
+    cover(L.number.cover);
+    put(`Certificate number ${certificateNo}`, L.centre, L.number.base, sansBold, L.number.size, NAVY, L.number.spacing);
 
     return Buffer.from(await pdf.save());
 }

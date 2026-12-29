@@ -11,7 +11,7 @@
       "includeFiles": "api/_files/**"
     },
     "api/certificate.js": {
-      "includeFiles": "api/_fonts/**"
+      "includeFiles": "api/_certificate/**"
     }
   },
   "headers": [
