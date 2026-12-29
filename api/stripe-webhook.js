@@ -4,11 +4,15 @@
 //
 // Receives events from Stripe. On successful payment:
 //   1. Creates the buyer's Supabase account + an active entitlement (course access)
-//   2. Adds the student to MailerLite "C4TO Course Students" group (onboarding email)
+//   2. Adds the student to a MailerLite group: "C4TO Course Students" (onboarding
+//      email) for the course and kids tracks, "C4TO Ratings Students" for a Rating
 //
 // Required Vercel environment variables:
 //   STRIPE_WEBHOOK_SECRET       →  From Stripe → Developers → Webhooks → endpoint secret (whsec_...)
 //   MAILERLITE_API_KEY          →  Already set
+//   MAILERLITE_GROUP_ID_RATINGS →  Optional. ID of the Ratings buyers' group. If
+//                                  unset, the group is found by name and created
+//                                  on the first Ratings sale.
 //   SUPABASE_URL                →  Supabase project URL
 //   SUPABASE_SERVICE_ROLE_KEY   →  Supabase service-role/secret key (server only)
 //
@@ -107,7 +111,7 @@ module.exports = async function handler(req, res) {
             }
             // Add to the mailing list for onboarding/marketing.
             try {
-                await addStudentToMailerLite(email, name);
+                await addStudentToMailerLite(email, name, product);
             } catch (err) {
                 console.error('MailerLite error (non-fatal):', err.message);
             }
@@ -291,11 +295,48 @@ async function grantSupabaseAccess(email, sessionId, product = 'self_paced') {
 }
 
 // ─── Add student to MailerLite ───────────────────────────────────────────────
-async function addStudentToMailerLite(email, fullName) {
-    const apiKey  = process.env.MAILERLITE_API_KEY;
-    const groupId = '188684482695399042'; // C4TO Course Students group
+// The course and the kids tracks share one group, which carries the main-course
+// onboarding email. A Rating buyer has usually done that course already, so
+// they go to a group of their own and are kept out of that sequence.
+const COURSE_GROUP_ID    = '188684482695399042'; // C4TO Course Students group
+const RATINGS_GROUP_NAME = 'C4TO Ratings Students';
+const isRatingProduct    = (product) => /^(rating-r[1-4]|ratings-all)$/.test(product || '');
+
+const mlHeaders = (apiKey) => ({
+    'Content-Type':  'application/json',
+    'Authorization': `Bearer ${apiKey}`,
+    'Accept':        'application/json',
+});
+
+// The Ratings group's ID: from the env var if set, otherwise looked up by exact
+// name and created if it does not exist yet. Remembered while the function
+// instance stays warm so most sales cost no extra lookup.
+let ratingsGroupId = null;
+async function getRatingsGroupId(apiKey) {
+    if (process.env.MAILERLITE_GROUP_ID_RATINGS) return process.env.MAILERLITE_GROUP_ID_RATINGS;
+    if (ratingsGroupId) return ratingsGroupId;
+
+    const findRes = await fetch(
+        `https://connect.mailerlite.com/api/groups?filter[name]=${encodeURIComponent(RATINGS_GROUP_NAME)}&limit=25`,
+        { headers: mlHeaders(apiKey) });
+    if (!findRes.ok) throw new Error(`MailerLite group lookup ${findRes.status}: ${await findRes.text()}`);
+    const found = ((await findRes.json()).data || []).find(g => g.name === RATINGS_GROUP_NAME);
+    if (found) return (ratingsGroupId = String(found.id));
+
+    const makeRes = await fetch('https://connect.mailerlite.com/api/groups', {
+        method: 'POST', headers: mlHeaders(apiKey),
+        body: JSON.stringify({ name: RATINGS_GROUP_NAME }),
+    });
+    if (!makeRes.ok) throw new Error(`MailerLite group create ${makeRes.status}: ${await makeRes.text()}`);
+    return (ratingsGroupId = String((await makeRes.json()).data.id));
+}
+
+async function addStudentToMailerLite(email, fullName, product) {
+    const apiKey = process.env.MAILERLITE_API_KEY;
 
     if (!apiKey) throw new Error('MAILERLITE_API_KEY not set');
+
+    const groupId = isRatingProduct(product) ? await getRatingsGroupId(apiKey) : COURSE_GROUP_ID;
 
     const nameParts = fullName.trim().split(' ');
     const firstName = nameParts[0] || '';
@@ -303,11 +344,7 @@ async function addStudentToMailerLite(email, fullName) {
 
     const response = await fetch('https://connect.mailerlite.com/api/subscribers', {
         method: 'POST',
-        headers: {
-            'Content-Type':  'application/json',
-            'Authorization': `Bearer ${apiKey}`,
-            'Accept':        'application/json',
-        },
+        headers: mlHeaders(apiKey),
         body: JSON.stringify({
             email,
             fields:  { name: firstName, last_name: lastName },
@@ -323,3 +360,7 @@ async function addStudentToMailerLite(email, fullName) {
 
     return response.json();
 }
+
+// Exported for tools/test-ratings.mjs.
+module.exports.addStudentToMailerLite = addStudentToMailerLite;
+module.exports._resetRatingsGroupCache = () => { ratingsGroupId = null; };

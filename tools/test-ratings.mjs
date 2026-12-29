@@ -202,5 +202,44 @@ const webhook = (await import('node:fs')).readFileSync(new URL('../api/stripe-we
 for (const p of ['rating-r1', 'rating-r2', 'rating-r3', 'rating-r4', 'ratings-all'])
   ok(`webhook grants access for ${p}`, new RegExp(`COURSE_PRODUCTS = \\[[^\\]]*'${p}'`).test(webhook));
 
+// ── 4. Mailing list: Ratings buyers get their own MailerLite group ───────────
+const hook = require('../api/stripe-webhook.js');
+process.env.MAILERLITE_API_KEY = 'ml_test';
+delete process.env.MAILERLITE_GROUP_ID_RATINGS;
+let ml = { existing: [], calls: [] };
+global.fetch = async (url, opts = {}) => {
+  url = String(url);
+  const method = opts.method || 'GET';
+  ml.calls.push(`${method} ${url.replace('https://connect.mailerlite.com/api', '')}`);
+  if (url.includes('/api/groups') && method === 'GET') return { ok: true, json: async () => ({ data: ml.existing }) };
+  if (url.endsWith('/api/groups') && method === 'POST') { ml.created = JSON.parse(opts.body).name; return { ok: true, json: async () => ({ data: { id: 777, name: ml.created } }) }; }
+  if (url.endsWith('/api/subscribers')) { ml.sub = JSON.parse(opts.body); return { ok: true, json: async () => ({}) }; }
+  throw new Error('UNEXPECTED URL ' + url);
+};
+const COURSE_GROUP = '188684482695399042';
+for (const p of ['self_paced', 'kids-junior', 'kids-all']) {
+  ml = { existing: [], calls: [] };
+  await hook.addStudentToMailerLite('a@example.com', 'Ann Lee', p);
+  ok(`mailing list: ${p} buyer goes to the course group, no group lookup`, ml.sub.groups.join() === COURSE_GROUP && ml.calls.length === 1);
+}
+hook._resetRatingsGroupCache();
+ml = { existing: [], calls: [] };
+await hook.addStudentToMailerLite('b@example.com', 'Bo Chan', 'rating-r2');
+ok('mailing list: first Ratings sale creates the Ratings group', ml.created === 'C4TO Ratings Students');
+ok('mailing list: Ratings buyer goes only to the Ratings group', ml.sub.groups.join() === '777' && ml.sub.email === 'b@example.com');
+ml = { existing: [], calls: [] };
+await hook.addStudentToMailerLite('c@example.com', 'Cy Diaz', 'ratings-all');
+ok('mailing list: group ID is remembered, bundle buyer joins it', ml.sub.groups.join() === '777' && ml.calls.length === 1);
+hook._resetRatingsGroupCache();
+ml = { existing: [{ id: '555', name: 'C4TO Ratings Students (old)' }, { id: '556', name: 'C4TO Ratings Students' }], calls: [] };
+await hook.addStudentToMailerLite('d@example.com', 'Di', 'rating-r4');
+ok('mailing list: an existing group is reused by exact name, not recreated', ml.sub.groups.join() === '556' && !ml.created);
+process.env.MAILERLITE_GROUP_ID_RATINGS = '999';
+ml = { existing: [], calls: [] };
+await hook.addStudentToMailerLite('e@example.com', 'Ed', 'rating-r1');
+ok('mailing list: MAILERLITE_GROUP_ID_RATINGS overrides the lookup', ml.sub.groups.join() === '999' && ml.calls.length === 1);
+delete process.env.MAILERLITE_GROUP_ID_RATINGS;
+ok('webhook passes the product to the mailing list step', /addStudentToMailerLite\(email, name, product\)/.test(webhook));
+
 console.log(`\ntest-ratings: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
