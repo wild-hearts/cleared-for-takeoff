@@ -39,6 +39,11 @@ const RESOURCES = {
     'r2-cheatsheet': { file: 'r2-cheatsheet.pdf', name: 'Rating 2 cheat sheet, Autopilot.pdf',              free: false, rating: 'r2' },
     'r3-cheatsheet': { file: 'r3-cheatsheet.pdf', name: 'Rating 3 cheat sheet, Staying Current.pdf',        free: false, rating: 'r3' },
     'r4-cheatsheet': { file: 'r4-cheatsheet.pdf', name: 'Rating 4 cheat sheet, Pilot in Command.pdf',       free: false, rating: 'r4' },
+    // The printable workbook for each Rating, behind the same per-Rating gate.
+    'r1-workbook':   { file: 'r1-workbook.pdf',   name: 'Rating 1 workbook, Flight Planning.pdf',           free: false, rating: 'r1' },
+    'r2-workbook':   { file: 'r2-workbook.pdf',   name: 'Rating 2 workbook, Autopilot.pdf',                 free: false, rating: 'r2' },
+    'r3-workbook':   { file: 'r3-workbook.pdf',   name: 'Rating 3 workbook, Staying Current.pdf',           free: false, rating: 'r3' },
+    'r4-workbook':   { file: 'r4-workbook.pdf',   name: 'Rating 4 workbook, Pilot in Command.pdf',          free: false, rating: 'r4' },
 };
 
 // Same check the video token endpoint uses for adult lessons: resolve the user

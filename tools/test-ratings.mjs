@@ -161,7 +161,16 @@ ok('dashboard download list is unchanged: no rating sheets', listRes.body.resour
    && !listRes.body.resources.some(r => /^r\d-/.test(r.key)));
 listRes = mkFileRes();
 await resourceHandler({ method: 'GET', query: { list: 'ratings' }, headers: {} }, listRes);
-ok('ratings list has the four sheets', listRes.body.resources.map(r => r.key).join() === 'r1-cheatsheet,r2-cheatsheet,r3-cheatsheet,r4-cheatsheet');
+ok('ratings list has the four cheat sheets and four workbooks', listRes.body.resources.map(r => r.key).join() === 'r1-cheatsheet,r2-cheatsheet,r3-cheatsheet,r4-cheatsheet,r1-workbook,r2-workbook,r3-workbook,r4-workbook');
+
+// Workbooks: same gate as the cheat sheets, each Rating unlocks only its own.
+for (const r of ['r1', 'r2', 'r3', 'r4'])
+  await canGet(`${r} workbook, owns that rating`, `${r}-workbook`, [`rating-${r}`], true, 200);
+await canGet('workbook, owns the bundle',                   'r3-workbook', ['ratings-all'], true, 200);
+await canGet('workbook, no account',                        'r1-workbook', [], false, 403);
+await canGet('workbook, owns a different rating',           'r2-workbook', ['rating-r1'], true, 403);
+await canGet('workbook, main course does not unlock it',    'r1-workbook', ['self_paced'], true, 403);
+await canGet('30 DAYS: workbook locked after 31 days',      'r4-workbook', ['rating-r4@31'], true, 403);
 
 // ── 2c. Prices on the student page match the one prices file ─────────────────
 const fsMod  = await import('node:fs');

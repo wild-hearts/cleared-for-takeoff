@@ -175,6 +175,14 @@ function render() {
         else sheet.disabled = true;
         card.appendChild(sheet);
 
+        // The printable workbook for this Rating, gated the same way.
+        const workbook = el('button', { class: 'rating-sheet', type: 'button', 'data-key': rating.id + '-workbook' });
+        workbook.appendChild(el('span', null, 'Printable workbook: ' + rating.title));
+        workbook.appendChild(el('span', { class: 'tag' }, owned ? 'PDF' : 'Unlock to download'));
+        if (owned) workbook.addEventListener('click', () => downloadSheet(workbook));
+        else workbook.disabled = true;
+        card.appendChild(workbook);
+
         grid.appendChild(card);
     }
 
