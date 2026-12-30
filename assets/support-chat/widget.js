@@ -42,7 +42,7 @@ form button:disabled{opacity:.55;cursor:default}
 .foot a{color:${c.link}}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid ${c.focus};outline-offset:2px}
 .wait::after{content:"…"}
-@media(max-width:520px){.panel{right:0;bottom:0;width:100vw;height:100vh;height:100dvh;border:0;border-radius:0}.foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+@media(max-width:520px){.panel{left:0;right:0;bottom:0;width:auto;height:100vh;height:100dvh;border:0;border-radius:0}.foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media print{:host{display:none}}
 </style>
 <button class="open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Ask a question</button>
