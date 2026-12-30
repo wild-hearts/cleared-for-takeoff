@@ -63,6 +63,15 @@
       ]
     },
     {
+      "source": "/assets/downloads/(.*)\\.pdf",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)\\.js",
       "headers": [
         {
